@@ -1,0 +1,32 @@
+# Project-local runtimes and downloaded archives
+.tools/
+
+# Java and Maven build output
+**/target/
+*.class
+*.jar
+hs_err_pid*
+
+# Frontend dependencies and build output
+**/node_modules/
+**/dist/
+**/coverage/
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Editors and operating-system files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Temporary files and runtime logs
+tmp/
+*.log
+*.tmp
