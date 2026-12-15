@@ -3,30 +3,34 @@
         "deviceId": "SOLAR-A-001",
         "generationKw": 4.2,
         "schemaVersion": "1.0",
-        "eventId": "evt_001",
+        "eventId": "4498f32a-8856-4916-b148-09bcbeef89ae",
         "regionId": "ZONE-A",
         "deviceType": "SOLAR",
         "sequence": 1042,
-        "observedAt": "2026-12-16T09:30:00Z"
+        "observedAt": "2026-12-16T09:30:00Z",
+        "fault": false
     },
     {
         "deviceId": "CONSUMER-B-001",
         "demandKw": 3.9,
         "schemaVersion": "1.0",
-        "eventId": "evt_175",
+        "eventId": "241bfe61-2557-424b-aba7-ac58d753b41f",
         "regionId": "ZONE-B",
         "deviceType": "CONSUMER",
         "sequence": 1950,
-        "observedAt": "2026-12-16T09:30:00Z"
+        "observedAt": "2026-12-16T09:30:00Z",
+        "fault": false
     },
     {
         "deviceId": "BATTERY-A-001",
         "batterySocPct": 55,
+        "batteryPowerKw":-2.5,
         "schemaVersion": "1.0",
-        "eventId": "evt_195",
+        "eventId": "579aeac1-130a-4a56-ae22-ff4b9349a305",
         "regionId": "ZONE-A",
         "deviceType": "BATTERY",
         "sequence": 1989,
-        "observedAt": "2026-12-16T09:30:00Z"
+        "observedAt": "2026-12-16T09:30:00Z",
+        "fault": false
     }
 ]
