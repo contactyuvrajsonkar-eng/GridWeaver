@@ -1,121 +1,85 @@
+
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [activePage, setActivePage] = useState('dashboard')
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="app-layout">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-icon">G</div>
+          <div>
+            <h2>GridWeaver</h2>
+            <span>MICROGRID CONTROL</span>
+          </div>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+        <div className="nav-section">
+          <p className="nav-heading">WORKSPACE</p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <button
+            className={`nav-link ${activePage === 'dashboard' ? 'active' : ''}`}
+            onClick={() => setActivePage('dashboard')}
+          >
+            <span>▦</span>
+            Dashboard
+          </button>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+          <button
+            className={`nav-link ${activePage === 'map' ? 'active' : ''}`}
+            onClick={() => setActivePage('map')}
+          >
+            <span>⌖</span>
+            Live Map
+          </button>
+        </div>
+
+        <div className="sidebar-bottom">
+          <div className="system-status">
+            <span className="status-dot"></span>
+            System Online
+          </div>
+          <p>GridWeaver v1.0</p>
+        </div>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <div>
+            <h1>
+              {activePage === 'dashboard' ? 'Dashboard' : 'Live Map'}
+            </h1>
+            <p>Microgrid monitoring and control center</p>
+          </div>
+
+          <div className="topbar-right">
+            <span className="live-indicator">
+              <span className="status-dot"></span>
+              LIVE
+            </span>
+          </div>
+        </header>
+
+        <section className="page-content">
+          {activePage === 'dashboard' ? (
+            <div className="welcome-section">
+              <h2>Welcome to GridWeaver</h2>
+              <p>
+                Monitor energy generation, demand, battery status and
+                connected devices.
+              </p>
+            </div>
+          ) : (
+            <div className="welcome-section">
+              <h2>Live Map</h2>
+              <p>Microgrid locations and device visualization will appear here.</p>
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
   )
 }
 
