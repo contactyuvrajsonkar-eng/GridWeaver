@@ -1,7 +1,9 @@
 # GridWeaver: Open Contract Questions (Backend)
 
 Author:  Harsh (Java backend)
+
 Date: 16 December 2026
+
 Contract version under discussion: telemetry v1.0
 
 This file lists items that are **not yet agreed**. Where I have made an assumption, it is marked as an assumption and not as an agreed rule.
