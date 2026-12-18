@@ -1,6 +1,7 @@
-
+import ConnectionStatus from '../components/ConnectionStatus'
 import EnergyChart from '../components/EnergyChart'
 import MetricCard from '../components/MetricCard'
+import TransitionLog from '../components/TransitionLog'
 
 function Dashboard() {
   return (
@@ -48,6 +49,12 @@ function Dashboard() {
       </div>
 
       <EnergyChart />
+
+      <TransitionLog />
+      <ConnectionStatus
+  isConnected={true}
+  lastUpdated="Just now"
+/>
     </div>
   )
 }
