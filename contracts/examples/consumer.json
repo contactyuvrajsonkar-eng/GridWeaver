@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "eventId": "a79a0110-b2ee-4493-9e80-aec1dc967423",
+  "deviceId": "consumer-0001",
+  "regionId": "zone-b",
+  "deviceType": "CONSUMER",
+  "sequence": 1,
+  "observedAt": "2026-12-15T10:00:00Z",
+  "fault": false,
+  "scenario": "NORMAL",
+  "demandKw": 3.9
+}

@@ -1,0 +1,34 @@
+{
+  "profileVersion": "1.0",
+  "status": "proposed-for-team-review",
+  "telemetry": {
+    "transport": "TCP",
+    "localHost": "127.0.0.1",
+    "port": 9000,
+    "encoding": "UTF-8",
+    "framing": "one compact JSON object followed by LF; receivers also accept CRLF",
+    "maxPayloadBytes": 65536,
+    "schema": "telemetry-v1.schema.json",
+    "acknowledgements": "not defined in v1; successful writes are not processing acknowledgements"
+  },
+  "backend": {
+    "localBaseUrl": "http://127.0.0.1:8080",
+    "health": "/api/health",
+    "snapshot": "/api/snapshot",
+    "metrics": "/api/metrics",
+    "transitions": "/api/transitions",
+    "webSocket": "/ws/grid"
+  },
+  "kafka": {
+    "localBootstrapServers": "127.0.0.1:19092",
+    "recordKey": "deviceId",
+    "telemetryTopic": "gridweaver.telemetry.v1",
+    "deadLetterTopic": "gridweaver.telemetry.dlq.v1"
+  },
+  "ownership": {
+    "simulatorAndInfrastructure": "Yuvraj",
+    "ingestionStateAndBackend": "Harsh",
+    "geographicMap": "Varun",
+    "dashboardAndAuditUI": "Usha"
+  }
+}

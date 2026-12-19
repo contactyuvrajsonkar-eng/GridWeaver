@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "eventId": "dcaf69a0-0285-4d3f-bf8d-5401280ebaf6",
+  "deviceId": "battery-0001",
+  "regionId": "zone-a",
+  "deviceType": "BATTERY",
+  "sequence": 1,
+  "observedAt": "2026-12-15T10:00:00Z",
+  "fault": false,
+  "scenario": "NORMAL",
+  "batterySocPct": 55.5,
+  "batteryPowerKw": 0.0
+}

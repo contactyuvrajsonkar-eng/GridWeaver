@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GridWeaver telemetry v1.0",
+  "description": "Shared telemetry contract. Scenario is simulation metadata; operational decisions use telemetry values and fault.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "deviceId",
+    "regionId",
+    "deviceType",
+    "sequence",
+    "observedAt",
+    "fault"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "Unique event UUID, retained when retrying the same event."
+    },
+    "deviceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "regionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "deviceType": {
+      "type": "string",
+      "enum": ["SOLAR", "BATTERY", "CONSUMER"]
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Increasing per-device sequence within the JSON/JavaScript safe-integer range; gaps are allowed."
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "description": "UTC observation time with uppercase T and trailing Z."
+    },
+    "fault": {
+      "type": "boolean",
+      "description": "Reported device fault; a storm alone does not imply a hardware fault."
+    },
+    "scenario": {
+      "type": "string",
+      "enum": ["NORMAL", "STORM"],
+      "description": "Optional simulator annotation, never an operational control signal."
+    },
+    "generationKw": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Solar generation in kilowatts."
+    },
+    "demandKw": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Consumer demand in kilowatts."
+    },
+    "batterySocPct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Battery state of charge as a finite JSON number from 0 to 100 inclusive; fractional values such as 55.75 are allowed."
+    },
+    "batteryPowerKw": {
+      "type": "number",
+      "description": "Battery power in kilowatts: positive for discharge, negative for charge, zero for no power transfer."
+    }
+  },
+  "oneOf": [
+    {
+      "title": "Solar telemetry",
+      "properties": {
+        "deviceType": { "const": "SOLAR" },
+        "demandKw": false,
+        "batterySocPct": false,
+        "batteryPowerKw": false
+      },
+      "required": ["generationKw"]
+    },
+    {
+      "title": "Consumer telemetry",
+      "properties": {
+        "deviceType": { "const": "CONSUMER" },
+        "generationKw": false,
+        "batterySocPct": false,
+        "batteryPowerKw": false
+      },
+      "required": ["demandKw"]
+    },
+    {
+      "title": "Battery telemetry",
+      "properties": {
+        "deviceType": { "const": "BATTERY" },
+        "generationKw": false,
+        "demandKw": false
+      },
+      "required": ["batterySocPct", "batteryPowerKw"]
+    }
+  ]
+}

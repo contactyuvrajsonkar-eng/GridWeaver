@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "eventId": "b2bc3d4a-2d62-49a4-9d63-f72689ea7ecd",
+  "deviceId": "solar-0001",
+  "regionId": "zone-a",
+  "deviceType": "SOLAR",
+  "sequence": 2,
+  "observedAt": "2026-12-14T10:00:01Z",
+  "fault": false,
+  "scenario": "STORM",
+  "generationKw": 0.5
+}
