@@ -8,7 +8,7 @@ Contract version under discussion: telemetry v1.0
 
 This file lists items that are **not yet agreed**. Where I have made an assumption, it is marked as an assumption and not as an agreed rule.
 
-## Already agreed (from Yuvraj's review, 15 Dec)
+## Already agreed (from Yuvraj's review, 18 Dec)
 
 - `deviceType` is exactly `SOLAR`, `BATTERY` or `CONSUMER`.
 - TCP framing is UTF-8 JSON Lines: one JSON object per line ending in `\n`. The receiver also accepts `\r\n`.
@@ -18,19 +18,145 @@ This file lists items that are **not yet agreed**. Where I have made an assumpti
 - Measurement fields of other device types are omitted, not sent as null.
 - `grid_load` is not part of device telemetry.
 
+## 1. Sequence after restart and reconnect
+
+Use **option (a)** for normal device streams: stable `deviceId`, with the
+simulator persisting a per-device sequence high-water mark locally. A new device
+starts at 1; restarting an existing device must continue above its previous
+reserved range. Reconnecting during a run keeps the same identity and counter.
+
+The simulator reserves and durably saves a sequence range **before sending**.
+After a crash, it skips unused reserved numbers. Gaps are allowed; reusing an
+already emitted sequence is not. Retries within a run retain the original
+`eventId`, `sequence` and `observedAt`.
+
+Your stale rule can stay: a valid event with `sequence <= lastAcceptedSequence`
+must not overwrite newer state. Keep duplicate/stale metrics separate. Only one
+producer may own a device identity. The producer's state directory must be kept;
+deleting or restoring old state requires a new identity or explicit backend
+resynchronization, never an automatic reset to 1 for an existing identity.
+
+Isolated load tests use a new device prefix per run; those represent newly
+created simulated devices and are separate from ordinary device restarts.
+
+## 2. Regional load percentage
+
+Do not add `grid_load` to device telemetry. Use a derived regional pre-storage
+stress metric:
+
+```text
+netDemandBeforeBatteryKw = demandKw - generationKw
+gridLoadPct = 100 * max(0, netDemandBeforeBatteryKw) / ratedImportCapacityKw
+surplusPct = 100 * max(0, generationKw - demandKw) / ratedImportCapacityKw
+netImportKw = demandKw - generationKw - batteryPowerKw
+```
+
+`ratedImportCapacityKw` comes from region configuration. Positive measured
+`batteryPowerKw` means discharge and reduces actual net import. Do not include
+battery dispatch in the guard metric's denominator/numerator and then let its
+own action immediately cancel the trigger. Percentages may exceed 100%.
+
+Example: demand 100 kW, solar 20 kW, import capacity 100 kW gives 80% pre-storage
+stress. If batteries discharge 10 kW, measured net import becomes 70 kW; the
+pre-storage stress remains 80% until demand/generation changes.
+
+Zero/missing capacity produces `gridLoadPct: null` and `NO_CAPACITY`; missing or
+stale inputs produce null with `NO_DATA`/`STALE_INPUT`. Inhibit load-based actions
+while those conditions apply; do not treat unavailable data as zero load.
+Default freshness timeout is 5 seconds for 1 Hz telemetry; configure at least
+three expected update intervals for slower device rates.
+
+## 3. Host and port
+
+Confirmed: **127.0.0.1:9000 for local TCP tests**, with host and port configurable.
+Use UTF-8 JSONL with LF; accept CRLF. Proposed maximum payload is 65,536 bytes
+excluding the delimiter. The REST port is separate from the telemetry port.
+
+## 4. Backend folder
+
+Keep your application in the **top-level `backend/` folder**, as it is on your
+branch. It is a sibling of `simulator/`, `contracts/`, `infra/` and `benchmarks/`.
+Keep its own `backend/pom.xml`; add the module to the root aggregator when we
+integrate it. Keep the existing **GET /api/health -> {"status":"UP"}** route.
+
+## 5. Battery thresholds and limits
+
+| Setting | Initial configurable value |
+| --- | --- |
+| SOC lower/upper operating reserve | 20% / 90% |
+| Start discharging / stop discharging | SOC >= 25% / SOC <= 20% |
+| Start charging / stop charging | SOC <= 85% / SOC >= 90% |
+| Discharge load hysteresis | enter at gridLoadPct >= 80%; leave at <= 70% |
+| Charge surplus hysteresis | enter at surplusPct >= 10%; leave at <= 5% |
+| Per-battery maximum charge/discharge | 5 kW each initially, overridden by device configuration |
+| Normal minimum state residence | 5 seconds; fault/SOC protection overrides immediately |
+
+Fault/SOC/freshness guards take priority. Charge only from available surplus.
+Allocate regional power between eligible batteries, respecting each battery's
+SOC, energy capacity and power rating. A 5 kW limit is a cap; the actual setpoint
+depends on regional need, so battery commands must not collectively exceed the
+available surplus or requested discharge budget.
+
+## 6. Meaning of batteryPowerKw
+
+It is a **reported measurement**, not the requested command or the sole state
+input. Keep measured power and the backend's `requestedBatteryPowerKw`/desired
+state separately. The backend decides the desired state using load/surplus,
+SOC, limits and fault guards; measured power confirms behaviour or exposes a
+discrepancy. Do not overwrite measurements with desired values.
+
+For SOC 100% while charging, flag `INCONSISTENT_TELEMETRY`, request zero charging
+power, and enter FAULT until a fresh consistent reading and an explicit reset.
+Likewise, reported `fault:true` immediately overrides charge/discharge. Clearing
+the flag alone must not silently resume the previous command.
+
+## 7. Invalid TCP line
+
+For a complete bounded line containing invalid JSON/schema data: reject it,
+increment a reason-specific error metric/log, and keep the connection open for
+the next line. Do not advance its device sequence or state. Duplicate and stale
+events get their own counters.
+
+For an oversized frame or invalid UTF-8: count the reason and close that
+connection to keep framing/memory bounded. No per-event ACK/error response is
+defined in v1. Use metrics/logs for visibility; we must agree a versioned reply
+protocol before adding responses. Successful client writes are not proof of
+backend acceptance.
+
+## 8. Duplicate event IDs
+
+Use a bounded hot cache: **maximum age 10 minutes and maximum 100,000 IDs**,
+whichever evicts first. This is not a guaranteed ten-minute window at high
+throughput. The durable per-device sequence check remains authoritative after
+an ID is evicted. Preserve the UUID on a retry; flag reuse of a cached UUID with
+different event contents rather than silently treating it as the same event.
+
+## 9. Durable audit and recovery
+
+Use **MySQL 8.4 LTS / InnoDB** as the proposed durable store. Keep transition
+audit records for **45 days** so the one-month project and review buffer fit.
+Keep the latest device state and sequence checkpoint beyond audit-history
+pruning, until explicit device retirement; do not reuse retired device IDs with
+sequence 1.
+
+Persist the latest state, accepted sequence and any resulting transition audit
+consistently in one database transaction. Batching is fine when the same atomic
+unit is preserved. Reload checkpoints before consuming after restart. Commit
+Kafka offsets only after successful persistence; replay after a crash still
+requires deduplication. This does not imply an atomic Kafka-MySQL exactly-once
+transaction.
+
+Please include a migration/setup note, a durable local volume, crash-recovery
+tests and retention cleanup. If any checkpoint is asynchronous, document the
+recovery window instead of claiming zero-loss recovery.
+
 ## Open questions
+All questions were answered by team leader
 
 | # | Question | Status | My assumption (not agreed) | Needed by |
 |---|----------|--------|----------------------------|-----------|
-| 1 | What happens to `sequence` when the simulator restarts or a device reconnects? (a) the simulator remembers its last sequence, (b) it restarts from 1 and the backend needs a rule for a new stream, or (c) something else | Asked 15 Dec and 16 Dec, no reply yet | An event with `sequence` less than or equal to the last seen for that device is treated as stale or duplicate | Before socket integration (20 Dec) |
-| 2 | What is the formula for the regional `grid_load` percentage? | Open | None. The backend will derive it from aggregated readings and the capacity model | Before Week 2 state rules (21 Dec) |
-| 3 | TCP host and port for the simulator connection | Proposed by Yuvraj: 127.0.0.1:9000. Not yet implemented | Host and port are read from configuration, never hard-coded | Before socket integration (20 Dec) |
-| 4 | Where does the backend live in the repo? | Not confirmed by Yuvraj | Top-level `backend/` folder (already on my branch) | Now |
-| 5 | What are the battery state thresholds (low SOC, high SOC, hysteresis margin) and charge/discharge limits? | Open | Thresholds are configurable, with values to be agreed | Before Week 2 (21 Dec) |
-| 6 | How should `batteryPowerKw` be used by the state machine? Does it drive the state, or only confirm it? What if it disagrees with SOC (for example, SOC 100% and charging)? | Open | The backend decides the state from SOC, guards and `fault`. `batteryPowerKw` is validated but is not the only input | Before Week 2 (21 Dec) |
-| 7 | What should the backend do with an invalid line: silently drop and count it, or reply to the simulator with an error? | Open | Reject, count it in metrics, and keep the connection open | Before socket integration (20 Dec) |
-| 8 | Duplicate `eventId` handling: how long must the backend remember seen IDs? | Open | Decide when duplicate detection is implemented | Week 3 |
-| 9 | Durable audit storage for transitions: which storage, retention and restart recovery? | Open | None | Before Week 3 (28 Dec) |
+
+
 
 ## Technical risks to check
 
@@ -40,3 +166,5 @@ This file lists items that are **not yet agreed**. Where I have made an assumpti
 ## How to update this file
 
 When an answer is agreed, move it into "Already agreed" with the date and who agreed it, and update the contract examples if needed.
+
+
