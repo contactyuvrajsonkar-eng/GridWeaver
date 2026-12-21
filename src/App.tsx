@@ -50,9 +50,15 @@ function App() {
         <header className="topbar">
           <div>
             <h1>
-              {activePage === 'dashboard' ? 'Dashboard' : 'Live Map'}
+              {activePage === 'dashboard'
+                ? 'GridWeaver Dashboard'
+                : 'Live Map'}
             </h1>
-            <p>Microgrid monitoring and control center</p>
+            <p>
+              {activePage === 'dashboard'
+                ? 'Real-time monitoring and management of your smart microgrid.'
+                : 'Monitor microgrid locations and connected devices.'}
+            </p>
           </div>
 
           <div className="topbar-right">

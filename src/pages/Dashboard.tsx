@@ -1,3 +1,4 @@
+
 import ConnectionStatus from '../components/ConnectionStatus'
 import EnergyChart from '../components/EnergyChart'
 import MetricCard from '../components/MetricCard'
@@ -9,8 +10,8 @@ function Dashboard() {
       <div className="welcome-section">
         <h2>Microgrid Overview</h2>
         <p>
-          Monitor energy generation, electricity demand,
-          connected devices and battery status.
+          Monitor solar power generation, electricity consumption,
+          battery storage and connected devices in one place.
         </p>
       </div>
 
@@ -51,10 +52,11 @@ function Dashboard() {
       <EnergyChart />
 
       <TransitionLog />
+
       <ConnectionStatus
-  isConnected={true}
-  lastUpdated="Just now"
-/>
+        isConnected={true}
+        lastUpdated="Just now"
+      />
     </div>
   )
 }
