@@ -1,0 +1,35 @@
+{
+  "test": "kafka-consumer-restart-burst",
+  "status": "passed",
+  "runId": "2b87cbb37c944d7389e7cac6f2c3435a",
+  "topic": "gridweaver.restart.2b87cbb37c944d7389e7cac6f2c3435a",
+  "consumerGroup": "gridweaver-restart-2b87cbb37c944d7389e7cac6f2c3435a",
+  "beforeCount": 50,
+  "afterCount": 150,
+  "brokerRestartRequested": true,
+  "brokerImage": "apache/kafka:4.1.2",
+  "scope": "Kafka CLI consumer offset recovery, not Harsh backend state recovery",
+  "startedAtUtc": "2026-12-18T06:51:29.7852424Z",
+  "beforeRestart": {
+    "CurrentOffset": 50,
+    "LogEndOffset": 50,
+    "Lag": 0,
+    "Raw": "\nGROUP                                               TOPIC                                               PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID\ngridweaver-restart-2b87cbb37c944d7389e7cac6f2c3435a gridweaver.restart.2b87cbb37c944d7389e7cac6f2c3435a 0          50              50              0               -               -               -\n"
+  },
+  "brokerRestarted": true,
+  "duringConsumerDowntime": {
+    "CurrentOffset": 50,
+    "LogEndOffset": 200,
+    "Lag": 150,
+    "Raw": "\nGROUP                                               TOPIC                                               PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID\ngridweaver-restart-2b87cbb37c944d7389e7cac6f2c3435a gridweaver.restart.2b87cbb37c944d7389e7cac6f2c3435a 0          50              200             150             -               -               -\n"
+  },
+  "afterRecovery": {
+    "CurrentOffset": 200,
+    "LogEndOffset": 200,
+    "Lag": 0,
+    "Raw": "\nGROUP                                               TOPIC                                               PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID\ngridweaver-restart-2b87cbb37c944d7389e7cac6f2c3435a gridweaver.restart.2b87cbb37c944d7389e7cac6f2c3435a 0          200             200             0               -               -               -\n"
+  },
+  "totalVerified": 200,
+  "elapsedMs": 53389,
+  "finishedAtUtc": "2026-12-18T06:52:23.1745808Z"
+}

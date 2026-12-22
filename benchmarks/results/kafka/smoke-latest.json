@@ -1,0 +1,18 @@
+{
+  "test": "kafka-cli-roundtrip",
+  "status": "passed",
+  "runId": "2e6bdc8d9b5b47a2a8fb86cbc33c1dd7",
+  "topic": "gridweaver.smoke.2e6bdc8d9b5b47a2a8fb86cbc33c1dd7",
+  "consumerGroup": "gridweaver-smoke-2e6bdc8d9b5b47a2a8fb86cbc33c1dd7",
+  "expectedCount": 100,
+  "brokerImage": "apache/kafka:4.1.2",
+  "scope": "Kafka infrastructure CLI roundtrip; not the Harsh application pipeline",
+  "startedAtUtc": "2026-12-18T06:50:33.7013905Z",
+  "receivedCount": 100,
+  "uniqueEventIds": 100,
+  "ordered": true,
+  "producerExitCode": 0,
+  "consumerExitCode": 0,
+  "elapsedMs": 37534,
+  "finishedAtUtc": "2026-12-18T06:51:11.2376184Z"
+}
