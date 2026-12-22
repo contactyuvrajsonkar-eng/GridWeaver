@@ -5,6 +5,8 @@ interface MetricCardProps {
   unit: string;
   icon: string;
   description: string;
+  status?: string;
+  detail?: string;
 }
 
 function MetricCard({
@@ -13,6 +15,8 @@ function MetricCard({
   unit,
   icon,
   description,
+  status,
+  detail,
 }: MetricCardProps) {
   return (
     <div className="metric-card">
@@ -27,6 +31,13 @@ function MetricCard({
       </div>
 
       <p className="metric-description">{description}</p>
+
+      {status && (
+        <div className="metric-extra">
+          <span>{status}</span>
+          {detail && <span>{detail}</span>}
+        </div>
+      )}
     </div>
   );
 }

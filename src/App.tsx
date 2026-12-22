@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import Dashboard from './pages/Dashboard'
+import TransitionLog from './components/TransitionLog'
 import './App.css'
 
 function App() {
@@ -29,6 +30,14 @@ function App() {
           </button>
 
           <button
+            className={`nav-link ${activePage === 'logs' ? 'active' : ''}`}
+            onClick={() => setActivePage('logs')}
+          >
+            <span>◷</span>
+            Recent Logs
+          </button>
+
+          <button
             className={`nav-link ${activePage === 'map' ? 'active' : ''}`}
             onClick={() => setActivePage('map')}
           >
@@ -52,12 +61,17 @@ function App() {
             <h1>
               {activePage === 'dashboard'
                 ? 'GridWeaver Dashboard'
-                : 'Live Map'}
+                : activePage === 'logs'
+                  ? 'Recent Logs'
+                  : 'Live Map'}
             </h1>
+
             <p>
               {activePage === 'dashboard'
                 ? 'Real-time monitoring and management of your smart microgrid.'
-                : 'Monitor microgrid locations and connected devices.'}
+                : activePage === 'logs'
+                  ? 'Monitor system transitions, device updates and important microgrid activities.'
+                  : 'Monitor microgrid locations and connected devices.'}
             </p>
           </div>
 
@@ -72,6 +86,10 @@ function App() {
         <section className="page-content">
           {activePage === 'dashboard' ? (
             <Dashboard />
+          ) : activePage === 'logs' ? (
+            <div className="dashboard">
+              <TransitionLog />
+            </div>
           ) : (
             <div className="welcome-section">
               <h2>Live Map</h2>
