@@ -1,0 +1,36 @@
+
+[
+  {
+    "id": "zone-a",
+    "name": "Solar Generation Zone",
+    "region": "North Hyderabad",
+    "latitude": 17.405,
+    "longitude": 78.4767,
+    "radius": 900,
+    "generation": 450,
+    "consumption": 120,
+    "color": "#3b82f6"
+  },
+  {
+    "id": "zone-b",
+    "name": "Battery Storage Zone",
+    "region": "Central Hyderabad",
+    "latitude": 17.385,
+    "longitude": 78.4867,
+    "radius": 900,
+    "generation": 200,
+    "consumption": 180,
+    "color": "#22c55e"
+  },
+  {
+    "id": "zone-c",
+    "name": "Consumer Zone",
+    "region": "South Hyderabad",
+    "latitude": 17.365,
+    "longitude": 78.4867,
+    "radius": 900,
+    "generation": 100,
+    "consumption": 320,
+    "color": "#f59e0b"
+  }
+]

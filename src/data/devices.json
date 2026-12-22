@@ -1,0 +1,50 @@
+
+[
+  {
+    "id": "SOL-001",
+    "name": "Solar Panel 1",
+    "type": "Solar",
+    "state": "Active",
+    "latitude": 17.385,
+    "longitude": 78.4867,
+    "power": 120
+  },
+  {
+    "id": "BAT-001",
+    "name": "Battery 1",
+    "type": "Battery",
+    "state": "Charging",
+    "latitude": 17.395,
+    "longitude": 78.4967,
+    "power": 80,
+    "batteryLevel": 85
+  },
+  {
+    "id": "BAT-002",
+    "name": "Battery 2",
+    "type": "Battery",
+    "state": "Discharging",
+    "latitude": 17.375,
+    "longitude": 78.4767,
+    "power": 60,
+    "batteryLevel": 45
+  },
+  {
+    "id": "CON-001",
+    "name": "Consumer 1",
+    "type": "Consumer",
+    "state": "Active",
+    "latitude": 17.365,
+    "longitude": 78.4867,
+    "power": 45
+  },
+  {
+    "id": "SOL-002",
+    "name": "Solar Panel 2",
+    "type": "Solar",
+    "state": "Fault",
+    "latitude": 17.405,
+    "longitude": 78.4767,
+    "power": 0
+  }
+]

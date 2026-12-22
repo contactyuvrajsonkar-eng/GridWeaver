@@ -1,0 +1,103 @@
+
+.grid-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 20px;
+  align-items: start;
+}
+
+.grid-map-container {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.map-side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.map-legend,
+.device-details {
+  background: #142239;
+  border: 1px solid #263a56;
+  border-radius: 12px;
+  padding: 18px;
+  color: #e8eef8;
+}
+
+.map-legend h3,
+.device-details h3 {
+  margin-top: 0;
+  margin-bottom: 18px;
+  font-size: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 13px 0;
+  font-size: 13px;
+  color: #a9b8cc;
+}
+
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.legend-dot.blue {
+  background: #3b82f6;
+}
+
+.legend-dot.green {
+  background: #22c55e;
+}
+
+.legend-dot.orange {
+  background: #f97316;
+}
+
+.legend-dot.red {
+  background: #ef4444;
+}
+
+.device-details h4 {
+  margin: 0 0 14px;
+  color: #60a5fa;
+}
+
+.device-details p {
+  font-size: 13px;
+  color: #a9b8cc;
+  margin: 12px 0;
+}
+
+.device-details strong {
+  color: #e8eef8;
+}
+
+.clear-selection {
+  width: 100%;
+  padding: 10px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.clear-selection:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 950px) {
+  .grid-map-layout {
+    grid-template-columns: 1fr;
+  }
+}

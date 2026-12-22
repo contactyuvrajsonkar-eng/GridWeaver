@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import Dashboard from './pages/Dashboard'
+import LiveMap from './pages/LiveMap'
 import './App.css'
 
 function App() {
@@ -71,14 +72,9 @@ function App() {
 
         <section className="page-content">
           {activePage === 'dashboard' ? (
-            <Dashboard />
-          ) : (
-            <div className="welcome-section">
-              <h2>Live Map</h2>
-              <p>
-                Microgrid locations and device visualization will appear here.
-              </p>
-            </div>
+              <Dashboard />
+            ) : (
+              <LiveMap />
           )}
         </section>
       </main>
