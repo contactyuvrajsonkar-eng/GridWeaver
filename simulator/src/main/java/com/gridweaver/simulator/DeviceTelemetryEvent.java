@@ -2,9 +2,7 @@ package com.gridweaver.simulator;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -17,6 +15,13 @@ record DeviceTelemetryEvent(UUID eventId, String deviceId, String regionId, Stri
         BigDecimal batterySocPct, BigDecimal batteryPowerKw, boolean fault, Scenario scenario) {
 
     private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_-]{0,63}");
+    private static final Instant EARLIEST_TIME = Instant.parse("0001-01-01T00:00:00Z");
+    private static final Instant LATEST_TIME_EXCLUSIVE = Instant.parse("+10000-01-01T00:00:00Z");
+    private static final BigDecimal SOLAR_NORMAL = new BigDecimal("5.0");
+    private static final BigDecimal CONSUMER_DEMAND = new BigDecimal("3.0");
+    private static final BigDecimal BATTERY_SOC = new BigDecimal("60.0");
+    private static final BigDecimal BATTERY_CHARGING = new BigDecimal("-1.0");
+    private static final BigDecimal BATTERY_DISCHARGING = new BigDecimal("2.0");
 
     DeviceTelemetryEvent {
         Objects.requireNonNull(eventId, "eventId");
@@ -26,8 +31,7 @@ record DeviceTelemetryEvent(UUID eventId, String deviceId, String regionId, Stri
         }
         if (sequence < 1 || sequence > SolarTelemetryEvent.MAX_SEQUENCE) throw new IllegalArgumentException("invalid sequence");
         Objects.requireNonNull(observedAt, "observedAt");
-        if (observedAt.atOffset(java.time.ZoneOffset.UTC).getYear() < 1
-                || observedAt.atOffset(java.time.ZoneOffset.UTC).getYear() > 9999) {
+        if (observedAt.isBefore(EARLIEST_TIME) || !observedAt.isBefore(LATEST_TIME_EXCLUSIVE)) {
             throw new IllegalArgumentException("observedAt must have a four-digit UTC year");
         }
         Objects.requireNonNull(scenario, "scenario");
@@ -54,27 +58,34 @@ record DeviceTelemetryEvent(UUID eventId, String deviceId, String regionId, Stri
             long sequence, Instant instant, Scenario scenario, double stormFactor) {
         String type = requestedType.equals("mixed")
                 ? switch (index % 3) { case 0 -> "SOLAR"; case 1 -> "BATTERY"; default -> "CONSUMER"; }
-                : requestedType.toUpperCase(Locale.ROOT);
-        BigDecimal solar = type.equals("SOLAR") ? new BigDecimal("5.0") : null;
+                : switch (requestedType) {
+                    case "solar" -> "SOLAR";
+                    case "consumer" -> "CONSUMER";
+                    case "battery" -> "BATTERY";
+                    default -> requestedType.toUpperCase(Locale.ROOT);
+                };
+        BigDecimal solar = type.equals("SOLAR") ? SOLAR_NORMAL : null;
         if (solar != null && scenario == Scenario.STORM) solar = solar.multiply(BigDecimal.valueOf(stormFactor));
         return new DeviceTelemetryEvent(eventId, deviceId, index % 2 == 0 ? "zone-a" : "zone-b", type,
-                sequence, instant, solar, type.equals("CONSUMER") ? new BigDecimal("3.0") : null,
-                type.equals("BATTERY") ? new BigDecimal("60.0") : null,
-                type.equals("BATTERY") ? new BigDecimal(scenario == Scenario.STORM ? "2.0" : "-1.0") : null,
+                sequence, instant, solar, type.equals("CONSUMER") ? CONSUMER_DEMAND : null,
+                type.equals("BATTERY") ? BATTERY_SOC : null,
+                type.equals("BATTERY") ? (scenario == Scenario.STORM ? BATTERY_DISCHARGING : BATTERY_CHARGING) : null,
                 false, scenario);
     }
 
     String toJson() {
-        Map<String, Object> json = new LinkedHashMap<>();
-        json.put("schemaVersion", "1.0"); json.put("eventId", eventId.toString());
-        json.put("deviceId", deviceId); json.put("regionId", regionId); json.put("deviceType", deviceType);
-        json.put("sequence", sequence); json.put("observedAt", observedAt.toString()); json.put("fault", fault);
-        if (generationKw != null) json.put("generationKw", generationKw);
-        if (demandKw != null) json.put("demandKw", demandKw);
-        if (batterySocPct != null) json.put("batterySocPct", batterySocPct);
-        if (batteryPowerKw != null) json.put("batteryPowerKw", batteryPowerKw);
-        json.put("scenario", scenario.name());
-        return Json.write(json);
+        // The constructor restricts every string to a typed UUID/Instant/enum or
+        // safe identifier. This fixed writer is not for arbitrary user text.
+        StringBuilder json = new StringBuilder(320).append("{\"schemaVersion\":\"1.0\",\"eventId\":\"")
+                .append(eventId).append("\",\"deviceId\":\"").append(deviceId)
+                .append("\",\"regionId\":\"").append(regionId).append("\",\"deviceType\":\"").append(deviceType)
+                .append("\",\"sequence\":").append(sequence).append(",\"observedAt\":\"").append(observedAt)
+                .append("\",\"fault\":").append(fault);
+        if (generationKw != null) json.append(",\"generationKw\":").append(generationKw);
+        if (demandKw != null) json.append(",\"demandKw\":").append(demandKw);
+        if (batterySocPct != null) json.append(",\"batterySocPct\":").append(batterySocPct);
+        if (batteryPowerKw != null) json.append(",\"batteryPowerKw\":").append(batteryPowerKw);
+        return json.append(",\"scenario\":\"").append(scenario.name()).append("\"}").toString();
     }
 
     private static void requireNonnegative(BigDecimal value, String name) {

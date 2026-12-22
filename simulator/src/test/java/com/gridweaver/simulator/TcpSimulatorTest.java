@@ -66,6 +66,9 @@ class TcpSimulatorTest {
             assertEquals(0, longField(summary, "framesFailed"));
             assertEquals(0, longField(summary, "framesPending"));
             assertEquals(sent, longField(summary, "framesSubmitted"));
+            assertScheduleAccounting(summary);
+            assertEquals(72, longField(summary, "plannedScheduleSlots"));
+            assertEquals(0, longField(summary, "unreachedScheduleSlots"));
             assertEquals(6, longField(summary, "distinctStormDevicesSent"));
             assertTrue(longField(summary, "normalFramesSent") > 0);
             assertTrue(longField(summary, "stormFramesSent") > 0);
@@ -141,6 +144,8 @@ class TcpSimulatorTest {
         assertEquals(0, longField(summary, "framesSubmitted"));
         assertEquals(0, longField(summary, "framesPending"));
         assertTrue(longField(summary, "connectFailures") >= 1);
+        assertScheduleAccounting(summary);
+        assertEquals(0, longField(summary, "eligibleScheduleSlots"));
     }
 
     @Test
@@ -209,6 +214,36 @@ class TcpSimulatorTest {
             assertEquals("INTERRUPTED", textField(summary, "status"));
             assertEquals(0, longField(summary, "framesPending"));
             assertEquals(0, longField(summary, "activeConnectionsAtEnd"));
+            assertScheduleAccounting(summary);
+            assertTrue(longField(summary, "unreachedScheduleSlots") > 0);
+        }
+    }
+
+    @Test
+    void generationStallAcrossDeadlineCountsTerminalSlotsWithoutCatchupOrLateWireFrames() throws Exception {
+        Path report = temporary.resolve("deadline-stall.json");
+        try (Collector collector = new Collector(false)) {
+            StringWriter output = new StringWriter();
+            StringWriter errors = new StringWriter();
+            int code = SimulatorMain.run(tcp(collector.port(), report, "--devices", "1", "--connections", "1",
+                    "--device-type", "solar", "--events-per-device-per-second", "4", "--duration-seconds", "0.5"),
+                    Clock.systemUTC(), () -> {
+                        try { Thread.sleep(750); }
+                        catch (InterruptedException error) { throw new IllegalStateException(error); }
+                        return UUID.randomUUID();
+                    }, new PrintWriter(output, true), new PrintWriter(errors, true));
+            assertEquals(1, code, errors.toString());
+            String summary = Files.readString(report);
+            assertEquals("COMPLETED_WITH_ERRORS", textField(summary, "status"));
+            assertEquals(2, longField(summary, "plannedScheduleSlots"));
+            assertEquals(2, longField(summary, "eligibleScheduleSlots"));
+            assertEquals(1, longField(summary, "framesSubmitted"));
+            assertEquals(1, longField(summary, "framesFailed"));
+            assertEquals(0, longField(summary, "framesSent"));
+            assertEquals(1, longField(summary, "skippedScheduleSlots"));
+            assertEquals(0, longField(summary, "overdueSlotsObservedDuringRun"));
+            assertTrue(collector.frames.isEmpty(), "must not send a catch-up frame after deadline");
+            assertScheduleAccounting(summary);
         }
     }
 
@@ -292,6 +327,15 @@ class TcpSimulatorTest {
     }
     private static long longField(String json, String name) { return new BigDecimal(field(json, name)).longValueExact(); }
     private static double doubleField(String json, String name) { return Double.parseDouble(field(json, name)); }
+    private static void assertScheduleAccounting(String json) {
+        assertEquals(longField(json, "plannedScheduleSlots"),
+                longField(json, "eligibleScheduleSlots") + longField(json, "unreachedScheduleSlots"));
+        assertEquals(longField(json, "eligibleScheduleSlots"),
+                longField(json, "framesSubmitted") + longField(json, "skippedScheduleSlots"));
+        assertEquals(longField(json, "framesSubmitted"), longField(json, "framesSent")
+                + longField(json, "framesFailed") + longField(json, "framesPending"));
+        assertEquals("true", field(json, "scheduleAccountingComplete"));
+    }
 
     private static final class Collector implements AutoCloseable {
         final List<Frame> frames = new CopyOnWriteArrayList<>();

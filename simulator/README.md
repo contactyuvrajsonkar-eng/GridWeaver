@@ -235,6 +235,15 @@ worker falls behind. Overdue ticks that never generated an event are counted as
 pending. A rate setting is a maximum pacing target, not a guarantee. Backpressure
 reduces observed throughput rather than allocating an unlimited backlog.
 
+The final schedule ledger is derived from the monotonic measurement window,
+not just from occasions when a worker wakes up again. It therefore includes
+missed slots during a stall that extends past the deadline and unattempted
+devices in a partial final round. No catch-up queue is created. The pacing
+period is the integer nanosecond period used by the worker; tick zero is due at
+measurement start and only ticks strictly before the window end are eligible.
+Idle waits check for cancellation at least once per second, avoiding a 50 ms
+timer wakeup on every idle connection while retaining bounded shutdown.
+
 Connection attempts have finite timeouts/retries; writes have a controller
 watchdog. The measurement deadline prevents new events, allows at most a bounded
 five-second drain, then closes only this run's sockets and interrupts its virtual
@@ -253,6 +262,13 @@ timestamps, `startupElapsedSeconds`, `measurementElapsedSeconds` and total
   `connectFailures`, `reconnects`, `virtualWorkersCreated` and `peakVirtualWorkers`.
 - `framesSubmitted`, `framesSent`, `framesFailed`, `framesRetried`, `framesPending`,
   `sendErrors`, `writeTimeouts`, `bytesSent` and `skippedScheduleSlots`.
+- Report schema **1.1** adds `plannedScheduleSlots`, `eligibleScheduleSlots`,
+  `unreachedScheduleSlots` and `scheduleAccountingComplete`. Their final identities
+  are `planned = eligible + unreached`, `eligible = submitted + skipped`, and
+  `submitted = sent + failed + pending`. A completed measurement has no unreached
+  future slots; an early abort separates those future slots from eligible slots
+  that were skipped. `overdueSlotsObservedDuringRun` is only a diagnostic subset
+  observed by resumed workers, not the final skipped total.
 - `normalFramesSent`, `stormFramesSent`, `distinctStormDevicesSent`,
   `stormSolarDevicesSent`, `firstStormWriteAt` and `allStormDevicesSentAt`.
 - `identityMode`, `devicePrefix`, `stateDirectory`, `reservationStrategy` and
@@ -271,6 +287,22 @@ connection metric excludes planned cleanup at the measurement boundary.
 `distinctStormDevicesSent` counts each device once after its first successful
 storm write. Client write timestamps/spread do not prove sub-second map latency.
 
+`measurementElapsedSeconds` retains the actual observed elapsed duration, even
+when host suspension or scheduling delay makes the controller resume after its
+deadline. `measurementWindowSeconds` caps only the schedule eligibility window;
+`measurementDeadlineOvershootSeconds` exposes that delay instead of hiding it.
+For example, 10000 devices at a one-second period for 600 seconds have 6000000
+planned slots. If 5256254 frames were submitted and all were sent, the complete
+ledger has 743746 skipped slots, even if no worker resumes to count the terminal
+misses. Older report schema 1.0 counted only misses observed during worker
+resumption and can undercount terminal stalls; retain those raw historical
+reports and do not use their skipped counter as a complete ledger.
+
+`scheduleAccountingComplete` means the recorded ledger balances and has no
+pending generated frames. It does not prove the requested rate was achieved or
+that a run completed successfully. Compare skipped/failed frames, actual runtime
+and independent receiver counts as well as the overall status.
+
 Normal success is `COMPLETED` with exit code 0. Startup/runtime failures return 1
 and `FAILED`; an otherwise finished run with unsent generated frames is
 `COMPLETED_WITH_ERRORS`/1. Interruptions use `INTERRUPTED`/130 where the process
@@ -284,7 +316,7 @@ large run. Use different report names for repeated measurements.
 
 ```bat
 rem Ten thousand concurrent connections held for a full 600-second measurement.
-scripts\run-simulator.cmd --mode tcp --identity-mode isolated --devices 10000 --connections 10000 --device-type solar --events-per-device-per-second 1 --duration-seconds 600 --scenario normal --connect-rate-per-second 1000 --startup-timeout-seconds 120 --report simulator\target\reports\10k-connections-600s.json
+scripts\run-simulator.cmd --mode tcp --identity-mode isolated --devices 10000 --connections 10000 --device-type solar --events-per-device-per-second 1 --duration-seconds 600 --scenario normal --connect-rate-per-second 200 --startup-timeout-seconds 120 --report simulator\target\reports\10k-connections-600s.json
 
 rem Fifty thousand distinct solar nodes over one thousand sockets, then a storm.
 scripts\run-simulator.cmd --mode tcp --identity-mode isolated --devices 50000 --connections 1000 --device-type solar --events-per-device-per-second 1 --duration-seconds 30 --scenario both --storm-after-seconds 10 --storm-factor 0.1 --report simulator\target\reports\50k-solar-storm.json
@@ -322,5 +354,11 @@ small tests prove behavior, not the advertised load targets. Durability tests
 also launch a child JVM that reserves a range then calls `Runtime.halt`, verify
 restart skips it, reject concurrent-process ownership, and fail closed on
 missing/corrupt/rolled-back or partially committed snapshots and sequence overflow.
-Large-scale and
-receiver-side evidence must be produced by actual benchmark runs.
+Schedule tests cover exact deadline boundaries, early aborts, long counters and
+the historical terminal-stall accounting gap. A loopback test deliberately stalls
+generation beyond the deadline and verifies that no late catch-up frame reaches
+the wire while all planned slots remain accounted for. The typed event writer
+uses validated identifiers/UUIDs/timestamps and avoids a per-event map; it does
+not bypass model validation. These source changes make no claim about lower RSS
+or achieved throughput. Large-scale and receiver-side evidence must be produced
+by actual benchmark runs.

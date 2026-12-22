@@ -32,6 +32,7 @@ import com.gridweaver.simulator.SolarTelemetryEvent.Scenario;
 /** Bounded, paced TCP client; it does not implement an ingestion server or backend state rules. */
 final class TcpLoadSimulator {
     private final SimulatorOptions options;
+    private final PacingSchedule pacing;
     private final Clock clock;
     private final Supplier<UUID> eventIds;
     private final PrintWriter err;
@@ -90,6 +91,7 @@ final class TcpLoadSimulator {
 
     TcpLoadSimulator(SimulatorOptions options, Clock clock, Supplier<UUID> eventIds, PrintWriter err) {
         this.options = options;
+        this.pacing = PacingSchedule.from(options);
         this.clock = clock;
         this.eventIds = eventIds;
         this.err = err;
@@ -104,8 +106,8 @@ final class TcpLoadSimulator {
         Thread shutdownHook = Thread.ofPlatform().name("gridweaver-client-shutdown").unstarted(() -> {
             interrupted.set(true);
             failure.compareAndSet(null, "Interrupted by JVM shutdown (for example Ctrl-C)");
-            markMeasurementEnded();
             stopping.set(true);
+            markMeasurementEnded();
             startGate.countDown();
             closeOwnedSockets();
             interruptWorkers();
@@ -145,7 +147,7 @@ final class TcpLoadSimulator {
                 minimumConnections.set(connectedBeforeMeasurement);
                 measurementStartedAt = clock.instant();
                 measurementStartedNanos = System.nanoTime();
-                measurementDeadline = measurementStartedNanos + nanos(options.durationSeconds());
+                measurementDeadline = measurementStartedNanos + pacing.durationNanos();
                 measurementActive.set(true);
                 phase = "MEASUREMENT";
                 startGate.countDown();
@@ -167,8 +169,8 @@ final class TcpLoadSimulator {
         } catch (Exception error) {
             fail(error.getClass().getSimpleName() + ": " + error.getMessage());
         } finally {
-            markMeasurementEnded();
             stopping.set(true);
+            markMeasurementEnded();
             startGate.countDown();
             phase = "SHUTDOWN";
             // Existing writes may finish, but no new frame is generated after stop/deadline.
@@ -180,6 +182,7 @@ final class TcpLoadSimulator {
             waitForWorkers(2);
             if (activeWorkers.get() > 0) fail("Some virtual workers did not stop within the bounded shutdown interval");
             if (submitted.get() != sent.get() + failedFrames.get()) fail("Generated frame accounting is incomplete; see framesPending");
+            if (!scheduleLedger(System.nanoTime()).valid()) fail("Schedule accounting is inconsistent; inspect planned/eligible/submitted/skipped slots");
             closeIdentity();
             sampleHeap();
             String status = interrupted.get() ? "INTERRUPTED" : failure.get() != null ? "FAILED"
@@ -247,11 +250,12 @@ final class TcpLoadSimulator {
                 announcedReady = true;
                 startGate.await();
                 if (stopping.get()) return;
-                long period = Math.max(1, (long) (1_000_000_000d / options.eventsPerDevicePerSecond()));
+                long period = pacing.periodNanos();
                 long nextTick = measurementStartedNanos;
                 while (!stopping.get() && System.nanoTime() < measurementDeadline) {
                     if (!pauseUntil(nextTick, measurementDeadline)) break;
                     long now = System.nanoTime();
+                    if (stopping.get() || now >= measurementDeadline) break;
                     long missed = Math.max(0, (now - nextTick) / period);
                     if (missed > 0) {
                         skippedSlots.addAndGet(missed * devices.size());
@@ -405,7 +409,9 @@ final class TcpLoadSimulator {
             if (now >= deadline) return false;
             long remaining = targetNanos - now;
             if (remaining <= 0) return true;
-            TimeUnit.NANOSECONDS.sleep(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(50)));
+            // A 1 Hz device needs one pacing wakeup per second, not twenty.
+            // The stop flag is checked at least once per second, inside the bounded shutdown drain.
+            TimeUnit.NANOSECONDS.sleep(Math.min(remaining, TimeUnit.SECONDS.toNanos(1)));
         }
         return false;
     }
@@ -439,9 +445,19 @@ final class TcpLoadSimulator {
         }
     }
 
-    private void markMeasurementEnded() {
+    private synchronized void markMeasurementEnded() {
         measurementActive.set(false);
         if (measurementStartedNanos != 0 && measurementEndedNanos == 0) measurementEndedNanos = System.nanoTime();
+    }
+
+    private long measuredNanos(long now) {
+        return measurementStartedNanos == 0 ? 0
+                : Math.max(0, (measurementEndedNanos == 0 ? now : measurementEndedNanos) - measurementStartedNanos);
+    }
+
+    private PacingSchedule.Ledger scheduleLedger(long now) {
+        long generated = submitted.get();
+        return pacing.ledger(measuredNanos(now), generated);
     }
 
     private void sampleHeap() {
@@ -456,6 +472,7 @@ final class TcpLoadSimulator {
         progress.put("activeConnections", activeConnections.get()); progress.put("peakConnections", peakConnections.get());
         progress.put("framesSubmitted", submitted.get()); progress.put("framesSent", sent.get());
         progress.put("framesFailed", failedFrames.get()); progress.put("heapUsedBytes", ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed());
+        progress.put("plannedScheduleSlots", pacing.plannedSlots());
         err.println(Json.write(progress));
         err.flush();
     }
@@ -484,7 +501,7 @@ final class TcpLoadSimulator {
         if (reportWritten) return true;
         long finished = System.nanoTime();
         Map<String, Object> json = new LinkedHashMap<>();
-        json.put("reportSchemaVersion", "1.0"); json.put("kind", "gridweaver-simulator-run");
+        json.put("reportSchemaVersion", "1.1"); json.put("kind", "gridweaver-simulator-run");
         json.put("status", status); json.put("runId", runId); json.put("devicePrefix", devicePrefix);
         json.put("identityMode", options.identityMode());
         json.put("stateDirectory", options.identityMode().equals("persistent") ? options.stateDirectory().toString() : null);
@@ -495,8 +512,11 @@ final class TcpLoadSimulator {
         json.put("measurementStartedAt", measurementStartedAt == null ? null : measurementStartedAt.toString());
         json.put("finishedAt", clock.instant().toString());
         json.put("startupElapsedSeconds", seconds((measurementStartedNanos == 0 ? finished : measurementStartedNanos) - runStartedNanos));
-        json.put("measurementElapsedSeconds", measurementStartedNanos == 0 ? 0
-                : seconds((measurementEndedNanos == 0 ? finished : measurementEndedNanos) - measurementStartedNanos));
+        long measured = measuredNanos(finished);
+        PacingSchedule.Ledger ledger = pacing.ledger(measured, submitted.get());
+        json.put("measurementElapsedSeconds", seconds(measured));
+        json.put("measurementWindowSeconds", seconds(Math.min(pacing.durationNanos(), measured)));
+        json.put("measurementDeadlineOvershootSeconds", seconds(Math.max(0, measured - pacing.durationNanos())));
         json.put("elapsedSeconds", seconds(finished - runStartedNanos));
         json.put("requestedConnections", options.connections()); json.put("requestedDevices", options.devices());
         json.put("connectedBeforeMeasurement", connectedBeforeMeasurement); json.put("connectAttempts", connectAttempts.get());
@@ -510,7 +530,14 @@ final class TcpLoadSimulator {
         json.put("framesFailed", failedFrames.get()); json.put("framesRetried", retriedFrames.get());
         json.put("framesPending", submitted.get() - sent.get() - failedFrames.get());
         json.put("sendErrors", sendErrors.get()); json.put("writeTimeouts", writeTimeouts.get());
-        json.put("bytesSent", bytesSent.get()); json.put("skippedScheduleSlots", skippedSlots.get());
+        json.put("bytesSent", bytesSent.get());
+        json.put("plannedScheduleSlots", ledger.planned());
+        json.put("eligibleScheduleSlots", ledger.eligible());
+        json.put("unreachedScheduleSlots", ledger.unreached());
+        json.put("skippedScheduleSlots", ledger.skipped());
+        json.put("overdueSlotsObservedDuringRun", skippedSlots.get());
+        json.put("scheduleAccountingComplete", ledger.valid()
+                && submitted.get() == sent.get() + failedFrames.get());
         json.put("sentSequenceMin", sent.get() == 0 ? null : minimumSentSequence.get());
         json.put("sentSequenceMax", sent.get() == 0 ? null : maximumSentSequence.get());
         json.put("normalFramesSent", normalSent.get()); json.put("stormFramesSent", stormSent.get());
@@ -541,6 +568,9 @@ final class TcpLoadSimulator {
                 "framesSent means a successful client socket write, not a backend acknowledgment or durable application delivery.",
                 "Retries keep the same eventId/sequence/time; a failed write can be ambiguous, so the receiver must deduplicate.",
                 "Rate is per device, bounded with no event queue; overdue ungenerated slots are counted rather than caught up.",
+                "plannedScheduleSlots = eligibleScheduleSlots + unreachedScheduleSlots; eligibleScheduleSlots = framesSubmitted + skippedScheduleSlots.",
+                "Final skipped slots include terminal stalls and partial final rounds; workers need not wake again for those slots to be counted.",
+                "measurementElapsedSeconds is observed wall-clock duration; only schedule eligibility is capped at the configured measurement window.",
                 "activeConnectionsAtEnd is after client cleanup; measurementMinConnections excludes planned shutdown.",
                 "No backend state-machine, Kafka or map latency is measured by this client."));
         try {
