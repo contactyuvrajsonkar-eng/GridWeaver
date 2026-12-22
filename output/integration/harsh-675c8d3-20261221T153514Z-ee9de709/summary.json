@@ -1,0 +1,577 @@
+{
+  "startedAtUtc": "2026-12-21T15:35:14.664147Z",
+  "branch": "YUVRAJ",
+  "yuvrajCommit": "0da0f42ab01bb5ddc65256528a236e35af8225f7",
+  "backendCommit": "675c8d373272c00d2521844bfa0304f530f82a74",
+  "backendDirectory": "tmp/harsh-675c8d3-week1/source/backend",
+  "javaVersion": "openjdk 21.0.13.1 2026-11-17 LTS\nOpenJDK Runtime Environment Microsoft-16142612 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Microsoft-16142612 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+  "backendJarSha256": "846bc4651d067a76dac8901212887177020d46dcf1406c0c2ad474f4b84e2934",
+  "simulatorJarSha256": "79141aeb3652b5865d278fff0dacadb3000d18ee51bf2984c492994242aa7df3",
+  "simulatorSourceSha256": {
+    "simulator/src/main/java/com/gridweaver/simulator/DeviceTelemetryEvent.java": "d8d7d79d35c08e2121d69dbadb99d7a7826576f7f077ec60a38fb7692edca623",
+    "simulator/src/main/java/com/gridweaver/simulator/Json.java": "73f9aa48126356e26a7f130b6bbf316f0597535e8ad506e7f70da04372d7a52e",
+    "simulator/src/main/java/com/gridweaver/simulator/PacingSchedule.java": "0903bd9140958b2b872e03b1f9450d8189170cb109591c9526dc78b12e2516af",
+    "simulator/src/main/java/com/gridweaver/simulator/SimulatorIdentity.java": "ce13b97cc6de5041ed6d359532c1a71ea2a48524b1f4ec47d6567b4c648ae070",
+    "simulator/src/main/java/com/gridweaver/simulator/SimulatorMain.java": "5e8cb89fd3dfb7dc6fe256a9721262d319f81d24df9c7f8edc2d66d86ed231be",
+    "simulator/src/main/java/com/gridweaver/simulator/SimulatorOptions.java": "ff4abe7648fc3027c75f327acafaaf46e6ee6a302fd0ad2910442010f39e36fb",
+    "simulator/src/main/java/com/gridweaver/simulator/SolarTelemetryEvent.java": "4fdfb6e0b083d754b060089ba9e4f0df90a5c306b3d69c62e550e1d793693024",
+    "simulator/src/main/java/com/gridweaver/simulator/TcpLoadSimulator.java": "fd1a9e9e8515fecadc5923153a87d6a6f3ceefe3ecafcc8a64408f877ccc0551",
+    "simulator/src/test/java/com/gridweaver/simulator/IdentityCrashProbe.java": "793f9d320eca7e492a017439b445dac4c48f1f47151dfd4beae0a8eab7c9da82",
+    "simulator/src/test/java/com/gridweaver/simulator/PacingScheduleTest.java": "53ea60b989b5315a20f7a62eb25b79e500e44748807fa925797d03b02d740d1f",
+    "simulator/src/test/java/com/gridweaver/simulator/SimulatorIdentityTest.java": "8292770d3c55897bfa7a16b48adc7f9eace6e9d6722cebe3e71f1925de4ad0a3",
+    "simulator/src/test/java/com/gridweaver/simulator/SimulatorTest.java": "1e141aeca206c528a326a13e3e3e39815e3270947e63e0e30066dce8bbc8db02",
+    "simulator/src/test/java/com/gridweaver/simulator/TcpSimulatorTest.java": "82b98d7b467af10606c58cfc7e26589b47264b879be686936dee0937594dcfd4"
+  },
+  "simulatorUncommittedPaths": [
+    "simulator/README.md",
+    "simulator/src/main/java/com/gridweaver/simulator/DeviceTelemetryEvent.java",
+    "simulator/src/main/java/com/gridweaver/simulator/TcpLoadSimulator.java",
+    "simulator/src/test/java/com/gridweaver/simulator/TcpSimulatorTest.java",
+    "simulator/src/main/java/com/gridweaver/simulator/PacingSchedule.java",
+    "simulator/src/test/java/com/gridweaver/simulator/PacingScheduleTest.java"
+  ],
+  "fullIntegrationStatus": "blocked-by-backend-implementation-gaps",
+  "checks": {
+    "health": {
+      "status": 200,
+      "body": {
+        "status": "UP"
+      }
+    },
+    "httpListenerOwners": [
+      {
+        "localAddress": "127.0.0.1:18080",
+        "state": "LISTENING",
+        "pid": 22004
+      }
+    ],
+    "springStartsTcpListener": false,
+    "metricsEndpoint": {
+      "status": 404,
+      "body": "{\"timestamp\":\"2026-12-21T15:35:22.650Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/metrics\"}"
+    },
+    "snapshotEndpoint": {
+      "status": 404,
+      "body": "{\"timestamp\":\"2026-12-21T15:35:22.680Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/snapshot\"}"
+    },
+    "tcpListenerOwners": [
+      {
+        "localAddress": "0.0.0.0:9000",
+        "state": "LISTENING",
+        "pid": 4816
+      },
+      {
+        "localAddress": "[::]:9000",
+        "state": "LISTENING",
+        "pid": 4816
+      }
+    ],
+    "replay20": {
+      "status": "transport-pass",
+      "sent": 20,
+      "receivedLines": 20,
+      "exactPayloadMatch": null,
+      "orderedEventIdsMatch": true,
+      "byDeviceType": {
+        "SOLAR": 7,
+        "BATTERY": 7,
+        "CONSUMER": 6
+      },
+      "fractionalSocValues": [
+        55,
+        55,
+        56,
+        55,
+        55,
+        55,
+        55
+      ],
+      "backendAccepted": null,
+      "backendRejected": null,
+      "scope": "Parsed backend DTO records"
+    },
+    "simulatorTcp": {
+      "status": "transport-pass",
+      "runs": [
+        {
+          "framesSent": 6,
+          "receivedLines": 6,
+          "normalFrames": 3,
+          "stormFrames": 3,
+          "sequenceMin": 1,
+          "sequenceMax": 2,
+          "reservedThrough": 34
+        },
+        {
+          "framesSent": 6,
+          "receivedLines": 6,
+          "normalFrames": 3,
+          "stormFrames": 3,
+          "sequenceMin": 35,
+          "sequenceMax": 36,
+          "reservedThrough": 68
+        }
+      ],
+      "sameDeviceIdentities": true,
+      "persistentProducerRestart": "pass-on-wire",
+      "backendStaleGuard": "not-implemented"
+    },
+    "diagnosticLines": {
+      "sent": 5,
+      "parsed": [
+        "duplicate",
+        "stale",
+        "unknown-field",
+        "valid-after-malformed"
+      ],
+      "rejected": [
+        "malformed-json"
+      ],
+      "finalParserTotals": {
+        "parsed": 36,
+        "rejected": 1
+      }
+    },
+    "isolatedDtoProbe": {
+      "scope": "Isolated actual backend ObjectMapper and TelemetryEvent binding",
+      "cases": [
+        {
+          "caseId": "fixture-01",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "0ace6c63-2461-443b-b34b-56702d080919",
+            "observedAt": "2026-12-21T15:35:24.976Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 1,
+            "fault": false,
+            "generationKw": 5.0,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-02",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d1",
+            "eventId": "68d3ec09-06c7-4c4a-a25e-4ac0b3c6c5f1",
+            "observedAt": "2026-12-21T15:35:24.988Z",
+            "deviceType": "BATTERY",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 1,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": null,
+            "batterySocPct": 55,
+            "batteryPowerKw": -1.5
+          }
+        },
+        {
+          "caseId": "fixture-03",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d2",
+            "eventId": "e45dfd3d-a9c7-4071-b083-965d99aaf497",
+            "observedAt": "2026-12-21T15:35:24.999Z",
+            "deviceType": "CONSUMER",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 1,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": 3.0,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-04",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "4c8297b9-48ba-492a-b1ac-2ea59145f2f7",
+            "observedAt": "2026-12-21T15:35:25.012Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 2,
+            "fault": false,
+            "generationKw": 5.0,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-05",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d1",
+            "eventId": "c55fc9f6-c2ff-42b3-8015-a480b2ddb6ba",
+            "observedAt": "2026-12-21T15:35:25.023Z",
+            "deviceType": "BATTERY",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 2,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": null,
+            "batterySocPct": 55,
+            "batteryPowerKw": -1.5
+          }
+        },
+        {
+          "caseId": "fixture-06",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d2",
+            "eventId": "b48c38fb-9d17-4ac6-bed6-e35e01b5d02f",
+            "observedAt": "2026-12-21T15:35:25.034Z",
+            "deviceType": "CONSUMER",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 2,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": 3.0,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-07",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "66aad6da-7569-4e82-9526-0748c1bd2452",
+            "observedAt": "2026-12-21T15:35:25.045Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 3,
+            "fault": false,
+            "generationKw": 5.0,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-08",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d1",
+            "eventId": "5cc68367-5c18-4c78-8298-8196d382daa5",
+            "observedAt": "2026-12-21T15:35:25.055Z",
+            "deviceType": "BATTERY",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 3,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": null,
+            "batterySocPct": 56,
+            "batteryPowerKw": -1.5
+          }
+        },
+        {
+          "caseId": "fixture-09",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d2",
+            "eventId": "79493859-4476-4cc8-8de2-eb576e4479aa",
+            "observedAt": "2026-12-21T15:35:25.067Z",
+            "deviceType": "CONSUMER",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 3,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": 3.0,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-10",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "26fae7b7-832e-4b12-a255-f884e64df489",
+            "observedAt": "2026-12-21T15:35:25.078Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 4,
+            "fault": false,
+            "generationKw": 0.5,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-11",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d1",
+            "eventId": "315d939b-0e30-4a4e-b3c1-45c85385bdcf",
+            "observedAt": "2026-12-21T15:35:25.089Z",
+            "deviceType": "BATTERY",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 4,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": null,
+            "batterySocPct": 55,
+            "batteryPowerKw": 2.0
+          }
+        },
+        {
+          "caseId": "fixture-12",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d2",
+            "eventId": "cc512a65-7321-4333-87fc-4ddf365d1f3d",
+            "observedAt": "2026-12-21T15:35:25.100Z",
+            "deviceType": "CONSUMER",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 4,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": 3.0,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-13",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "d8da773e-4a4d-4e27-89f3-da48b85b1785",
+            "observedAt": "2026-12-21T15:35:25.110Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 5,
+            "fault": false,
+            "generationKw": 0.5,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-14",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d1",
+            "eventId": "7cc0e1f3-275c-4952-8837-1dccda6be94e",
+            "observedAt": "2026-12-21T15:35:25.121Z",
+            "deviceType": "BATTERY",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 5,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": null,
+            "batterySocPct": 55,
+            "batteryPowerKw": 2.0
+          }
+        },
+        {
+          "caseId": "fixture-15",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d2",
+            "eventId": "b4777889-5c95-4d6e-99ef-efb61296b3a2",
+            "observedAt": "2026-12-21T15:35:25.132Z",
+            "deviceType": "CONSUMER",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 5,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": 3.0,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-16",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "11c3c2e5-0d5b-46e5-aac8-fa7277c61b84",
+            "observedAt": "2026-12-21T15:35:25.143Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 6,
+            "fault": false,
+            "generationKw": 0.5,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-17",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d1",
+            "eventId": "15599813-7878-4227-b8bb-4a71d46568da",
+            "observedAt": "2026-12-21T15:35:25.154Z",
+            "deviceType": "BATTERY",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 6,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": null,
+            "batterySocPct": 55,
+            "batteryPowerKw": 2.0
+          }
+        },
+        {
+          "caseId": "fixture-18",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d2",
+            "eventId": "0932efff-f857-486a-aa47-e2f4e04480b7",
+            "observedAt": "2026-12-21T15:35:25.164Z",
+            "deviceType": "CONSUMER",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 6,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": 3.0,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-19",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "4bd813aa-af7e-4d00-ad65-6d41ba0976bc",
+            "observedAt": "2026-12-21T15:35:25.176Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 7,
+            "fault": false,
+            "generationKw": 0.5,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "fixture-20",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d1",
+            "eventId": "422e63d1-1615-4d69-abf6-ff99d8440893",
+            "observedAt": "2026-12-21T15:35:25.187Z",
+            "deviceType": "BATTERY",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 7,
+            "fault": false,
+            "generationKw": null,
+            "demandKw": null,
+            "batterySocPct": 55,
+            "batteryPowerKw": 2.0
+          }
+        },
+        {
+          "caseId": "unknown-field",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "0499adc7-21e7-4df7-8851-0f95a17fbd0b",
+            "observedAt": "2026-12-21T15:35:24.976Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 1,
+            "fault": false,
+            "generationKw": 5.0,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "missing-required-fault",
+          "status": "PARSED",
+          "parsed": {
+            "deviceId": "replay-0e4f23356480487c96dc750edb27adb7-d0",
+            "eventId": "0ace6c63-2461-443b-b34b-56702d080919",
+            "observedAt": "2026-12-21T15:35:24.976Z",
+            "deviceType": "SOLAR",
+            "schemaVersion": "1.0",
+            "regionId": "zone-a",
+            "sequence": 1,
+            "fault": null,
+            "generationKw": 5.0,
+            "demandKw": null,
+            "batterySocPct": null,
+            "batteryPowerKw": null
+          }
+        },
+        {
+          "caseId": "safe-long-sequence",
+          "status": "ERROR",
+          "errorClass": "tools.jackson.core.exc.InputCoercionException",
+          "errorMessage": "Numeric value (2147483648) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN] (through reference chain: com.gridweaver.backend.telemetry.TelemetryEvent[\"sequence\"])"
+        },
+        {
+          "caseId": "malformed-json",
+          "status": "ERROR",
+          "errorClass": "tools.jackson.core.exc.StreamReadException",
+          "errorMessage": "Unexpected character ('n' (code 110)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN]"
+        }
+      ]
+    },
+    "snapshotAfterReplayAndRestart": {
+      "status": 404,
+      "body": "{\"timestamp\":\"2026-12-21T15:35:38.437Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/snapshot\"}"
+    }
+  },
+  "cleanup": [
+    {
+      "name": "tcp",
+      "pid": 4816,
+      "stopped": true,
+      "forcedKill": false
+    },
+    {
+      "name": "spring",
+      "pid": 22004,
+      "stopped": true,
+      "forcedKill": false
+    }
+  ],
+  "transportStatus": "passed",
+  "blockers": [
+    "Spring startup does not start TCP ingestion",
+    "TCP logger does not connect validation to state processing",
+    "No accepted/rejected/stale metrics or snapshot endpoints",
+    "DTO fractional SOC and safe-long sequence compatibility",
+    "Unknown-field/required-field validation is not enforced",
+    "Bounded framing and virtual-thread Spring ingestion are pending"
+  ],
+  "finishedAtUtc": "2026-12-21T15:35:39.013309Z"
+}
