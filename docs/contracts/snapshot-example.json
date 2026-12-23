@@ -1,0 +1,58 @@
+{
+    "snapshotVersion": 1,
+    "generatedAt": "2026-12-23T10:05:35.049016600Z",
+    "nodes": [
+        {
+            "deviceId": "solar-demo",
+            "deviceType": "SOLAR",
+            "regionId": "zone-a",
+            "latitude": 18.5204,
+            "longitude": 73.8567,
+            "connectionStatus": "ONLINE"
+        },
+        {
+            "deviceId": "consumer-demo",
+            "deviceType": "CONSUMER",
+            "regionId": "zone-a",
+            "latitude": 18.521,
+            "longitude": 73.857,
+            "connectionStatus": "ONLINE"
+        },
+        {
+            "deviceId": "battery-demo",
+            "deviceType": "BATTERY",
+            "regionId": "zone-b",
+            "latitude": 18.53,
+            "longitude": 73.86,
+            "connectionStatus": "ONLINE",
+            "batteryState": "CHARGING"
+        }
+    ],
+    "regions": [
+        {
+            "regionId": "zone-a",
+            "generationKw": 100.0,
+            "demandKw": 60.0,
+            "gridLoadPct": 60.0
+        },
+        {
+            "regionId": "zone-b",
+            "generationKw": 80.0,
+            "demandKw": 50.0,
+            "gridLoadPct": 62.5
+        }
+    ],
+    "transfers": [
+        {
+            "fromRegionId": "zone-a",
+            "toRegionId": "zone-b",
+            "powerKw": 15.0
+        }
+    ],
+    "metrics": {
+        "parsed": 45,
+        "rejected": 0,
+        "oversized": 0,
+        "invalidUtf8": 0
+    }
+}
