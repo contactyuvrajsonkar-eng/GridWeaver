@@ -1,7 +1,8 @@
 # Yuvraj - Week 1 status
 
-Branch: `YUVRAJ`. Updated 21 December 2026. Simulator, contracts and replay
-instructions are published as `da93c17`; other local deliverables remain unpushed.
+Branch: `YUVRAJ`. Updated 23 December 2026. The simulator, contracts and replay
+instructions were first published in `da93c17`. The Week 1 checklist, test
+reports, load-test tools and integration-test scripts have also been pushed.
 
 ## Development and telemetry
 
@@ -26,16 +27,26 @@ instructions are published as `da93c17`; other local deliverables remain unpushe
 - [x] Record actual counts, rate shortfall, CPU, heap and OS RSS with raw reports.
 - [x] 50,000-device storm over 1,000 sockets: 1,500,000 sent/received, zero errors
   or skipped slots; all 50,000 distinct solar devices emitted storm telemetry.
-- [ ] Verify accepted/rejected events with Harsh's real ingestion/state backend.
-- [ ] Verify simulator -> backend snapshot/live delta -> shared browser UI.
+- [x] Verified on 23 December 2026 that Harsh's backend (`3cbbb26`) returned
+  **HTTP 200** and a demo JSON snapshot from `http://127.0.0.1:18080/api/snapshot`.
+- [ ] Verify the **live 20-event replay** against Harsh's ingestion/state backend.
+  Check accepted/rejected counts and match the replayed devices to their latest snapshot readings.
+- [ ] Verify that the **shared browser UI** shows the same device and reading as
+  the live backend snapshot.
+
+The HTTP 200 response contained three demo nodes, including `battery-demo` in
+`CHARGING` state. In commit `3cbbb26`, the controller returns fixed node values,
+`snapshotVersion: 1` and `metrics.parsed: 45`. The live replay check requires
+readings and counters produced by the test run itself.
 
 For the Week 1 browser check, select one replay device. Save the real backend
 snapshot and check that the device ID, last sequence and latest reading match
 the replay. Open the shared team UI on that same backend and capture the
-matching device/value. A plain TCP log or a mock dashboard cannot supply this
-evidence. The published [dashboard](https://github.com/contactyuvrajsonkar-eng/GridWeaver/blob/0179b8812a88d4533368dd5dd94c28ad6cb275f3/src/pages/Dashboard.tsx#L17-L56)
-still displays fixed values, and its [map page](https://github.com/contactyuvrajsonkar-eng/GridWeaver/blob/0179b8812a88d4533368dd5dd94c28ad6cb275f3/src/App.tsx#L66-L75)
-is a placeholder in this version.
+matching device and value. In the reviewed frontend version, the
+[dashboard](https://github.com/contactyuvrajsonkar-eng/GridWeaver/blob/0179b8812a88d4533368dd5dd94c28ad6cb275f3/src/pages/Dashboard.tsx#L17-L56)
+displays fixed values, and the
+[map page](https://github.com/contactyuvrajsonkar-eng/GridWeaver/blob/0179b8812a88d4533368dd5dd94c28ad6cb275f3/src/App.tsx#L66-L75)
+is a placeholder.
 
 The 20-event fixture ends with these readings. Use the new device IDs and UTC
 timestamps printed by the replay command when looking up the records.
@@ -46,15 +57,15 @@ timestamps printed by the replay command when looking up the records.
 | BATTERY | 7 | 55.5% SOC, 2.0 kW battery power |
 | CONSUMER | 6 | 3.0 kW demand |
 
-When the real backend serves a snapshot, capture the following in **CMD** from
-the project root. Use a fresh output directory for each run. These commands
-assume the team application is listening on TCP 9000 and HTTP 8080. Save the
-snapshot after all replay events have been processed.
+Once the TCP ingestion service updates the live snapshot, run the following
+from the project root in **CMD**. These commands assume TCP port `9000` and
+HTTP port `18080`. Use a fresh output directory for each run. After the replay,
+wait for backend processing to finish before saving the snapshot.
 
 ```bat
 mkdir tmp\week1-live-check
 python scripts\replay-telemetry.py --port 9000 > tmp\week1-live-check\replay.jsonl
-curl.exe -fsS http://127.0.0.1:8080/api/snapshot -o tmp\week1-live-check\snapshot.json
+curl.exe -fsS http://127.0.0.1:18080/api/snapshot -o tmp\week1-live-check\snapshot.json
 python scripts\compare-replay-snapshot.py tmp\week1-live-check\replay.jsonl tmp\week1-live-check\snapshot.json
 ```
 
@@ -63,15 +74,14 @@ If readings sit inside a node object such as `latestTelemetry`, pass
 `--telemetry-key latestTelemetry`. A match checks the latest reading for each
 device. The team browser and backend acceptance counters are checked separately.
 
-The 10k run did not fully sustain its requested 10,000 events/second: achieved
-average 9,924.20/second. The sender accounted for all 45,357 skipped slots.
+The 10k run achieved an average of 9,924.20 events/second against the requested
+10,000 events/second. The sender accounted for all 45,357 skipped slots.
 The first-path target was 20 December. The earlier integration report for
-`6213543` covers the original raw-line logger. HARSH `675c8d3` now maps each
-line to a telemetry object and reports parser counts. The published Spring
-controller still exposes health only. The [transport rerun](../output/integration/harsh-675c8d3-20261221T153514Z-ee9de709/summary.json)
-passed; the listener counted 36 parsed lines and one parser rejection across
-the replay, live and diagnostic inputs. The open Week 1 check is a real snapshot
-and browser reading for the same device.
+`6213543` covers the original raw-line logger. In `675c8d3`, Harsh's TCP
+listener mapped each line to a telemetry object and reported parser counts.
+The [transport rerun](../output/integration/harsh-675c8d3-20261221T153514Z-ee9de709/summary.json)
+passed. The listener counted 36 parsed lines and one parser rejection across
+the replay, live and diagnostic inputs.
 
 ## Further owned work already available locally
 
