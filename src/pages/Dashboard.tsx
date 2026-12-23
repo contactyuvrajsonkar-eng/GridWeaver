@@ -1,5 +1,4 @@
 
-import ConnectionStatus from '../components/ConnectionStatus'
 import EnergyChart from '../components/EnergyChart'
 import MetricCard from '../components/MetricCard'
 
@@ -52,10 +51,7 @@ function Dashboard() {
 
       <EnergyChart />
 
-      <ConnectionStatus
-        isConnected={true}
-        lastUpdated="Just now"
-      />
+      
     </div>
   )
 }
