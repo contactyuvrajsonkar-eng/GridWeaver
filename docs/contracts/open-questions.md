@@ -151,11 +151,11 @@ tests and retention cleanup. If any checkpoint is asynchronous, document the
 recovery window instead of claiming zero-loss recovery.
 
 ## Open questions
-All questions were answered by team leader
+
 
 | # | Question | Status | My assumption (not agreed) | Needed by |
 |---|----------|--------|----------------------------|-----------|
-
+|1|Should regionId be treated as case-sensitive exactly as sent, or should the backend normalise it (for example, to lowercase) before grouping?|?|Treat region IDs as case-sensitive, as your note on identifiers says, and use lowercase everywhere in fixtures and the simulator. The backend rejects any regionId that isn't in the configured region list, so a typo shows up as a rejection instead of a silent new region.|Needed by: before regional aggregation (Week 2, around 24 December).|
 
 
 ## Technical risks to check
