@@ -1,8 +1,19 @@
-
 import EnergyChart from '../components/EnergyChart'
 import MetricCard from '../components/MetricCard'
+import BatteryCard from '../components/BatteryCard'
+import { useGrid } from '../context/GridContext'
 
 function Dashboard() {
+  const { snapshot } = useGrid()
+
+  const solarGeneration =
+    snapshot?.regions.reduce((total, region) => total + region.generationKw, 0) ?? 0
+
+  const energyDemand =
+    snapshot?.regions.reduce((total, region) => total + region.demandKw, 0) ?? 0
+
+  const connectedDevices = snapshot?.nodes.length ?? 0
+
   return (
     <div className="dashboard">
       <div className="welcome-section">
@@ -16,7 +27,7 @@ function Dashboard() {
       <div className="metrics-grid">
         <MetricCard
           title="Solar Generation"
-          value="850"
+          value={String(solarGeneration)}
           unit="kW"
           icon="☀️"
           description="Total solar power generated"
@@ -24,7 +35,7 @@ function Dashboard() {
 
         <MetricCard
           title="Energy Demand"
-          value="620"
+          value={String(energyDemand)}
           unit="kW"
           icon="⚡"
           description="Current electricity demand"
@@ -32,26 +43,16 @@ function Dashboard() {
 
         <MetricCard
           title="Connected Devices"
-          value="128"
+          value={String(connectedDevices)}
           unit="Devices"
           icon="📡"
           description="Devices connected to the grid"
         />
 
-        <MetricCard
-          title="Battery Status"
-          value="55.5"
-          unit="%"
-          icon="🔋"
-          description="Current battery charge level"
-          status="IDLE"
-          detail="0 kW"
-        />
+        <BatteryCard />
       </div>
 
       <EnergyChart />
-
-      
     </div>
   )
 }
