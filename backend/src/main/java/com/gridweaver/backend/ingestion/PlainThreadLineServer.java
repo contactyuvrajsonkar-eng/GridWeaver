@@ -18,6 +18,7 @@ public class PlainThreadLineServer {
 	static final AtomicLong rejectedCount = new AtomicLong(0);
 	static final AtomicLong oversizedCount = new AtomicLong(0);
 	static final AtomicLong invalidUtf8Count = new AtomicLong(0);
+	static final AtomicLong clientThreadCounter=new AtomicLong(0);
 	
 	public static void main(String[] args) throws IOException 
 	{
@@ -25,8 +26,10 @@ public class PlainThreadLineServer {
 			System.out.println("GridWeaver server is listening on port 9000...");
 			while (true) {
 				final Socket client = server.accept();
-				System.out.println("Client connected from port" + client.getRemoteSocketAddress());
-				Thread t = new Thread(() -> {
+				long clientNumber=clientThreadCounter.incrementAndGet();
+				String threadName="vt-client-"+clientNumber;
+				Thread.ofVirtual().name(threadName).start(() -> {
+					System.out.println("["+threadName+"] "+"connected from port " + client.getInetAddress().getHostAddress()+":"+client.getPort()+" ,"+ "virtual = "+Thread.currentThread().isVirtual());
 					try (Socket c = client) {
 						BoundedLineReader reader = new BoundedLineReader(c.getInputStream());
 						String message;
@@ -60,7 +63,7 @@ public class PlainThreadLineServer {
 					}
 
 				});
-				t.start();
+				
 			}
 		}
 
