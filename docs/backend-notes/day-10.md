@@ -64,7 +64,7 @@ The goal was to observe successful connections, telemetry processing, errors and
 | Baseline | 3 | 45 | 45 | 0 |
 | Scale 1 | 100 | 1,500 | 1,500 | 0 |
 | Scale 2 | 500 | 7,500 | 7,500 | 0 |
-| Scale 3 | 1,000 | 15,000 | 22,500* | 0 |
+| Scale 3 | 1,000 | 15,000 | 15,000* | 0 |
 
 *The backend was kept running between the 500- and 1,000-connection tests. The parsed count of 22,500 was cumulative; the increase from the previous 7,500 checkpoint was 15,000.*
 
