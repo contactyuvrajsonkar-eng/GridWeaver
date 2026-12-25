@@ -1,13 +1,15 @@
 
-interface ConnectionStatusProps {
-  isConnected: boolean
-  lastUpdated: string
-}
+import { useGrid } from '../context/GridContext'
 
-function ConnectionStatus({
-  isConnected,
-  lastUpdated,
-}: ConnectionStatusProps) {
+function ConnectionStatus() {
+  const { snapshot, loading, error } = useGrid()
+
+  const isConnected = snapshot !== null && error === null
+
+  const lastUpdated = snapshot?.generatedAt
+    ? new Date(snapshot.generatedAt).toLocaleTimeString()
+    : '--'
+
   return (
     <div className="connection-status-card">
       <div className="connection-status-info">
@@ -19,12 +21,19 @@ function ConnectionStatus({
 
         <div>
           <h3>
-            {isConnected ? 'Backend Connected' : 'Backend Disconnected'}
+            {loading && !snapshot
+              ? 'Connecting to Backend...'
+              : isConnected
+                ? 'Backend Connected'
+                : 'Backend Disconnected'}
           </h3>
+
           <p>
             {isConnected
               ? 'Microgrid data connection is active'
-              : 'Unable to receive microgrid data'}
+              : error
+                ? 'Unable to receive microgrid data'
+                : 'Waiting for microgrid data'}
           </p>
         </div>
       </div>

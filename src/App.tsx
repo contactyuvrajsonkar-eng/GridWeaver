@@ -85,7 +85,7 @@ function App() {
                   : activePage === 'logs'
                     ? 'Monitor system transitions, device updates and important microgrid activities.'
                     : activePage === 'alerts'
-                      ? 'Monitor battery warnings, device issues and important system alerts.'
+                      ? 'Monitor battery warnings, device issues and important microgrid alerts.'
                       : 'Monitor microgrid locations and connected devices.'}
               </p>
             </div>
@@ -155,10 +155,7 @@ function App() {
               </div>
             )}
 
-            <ConnectionStatus
-              isConnected={true}
-              lastUpdated="Just now"
-            />
+            <ConnectionStatus />
           </section>
         </main>
       </div>
