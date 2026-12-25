@@ -29,7 +29,7 @@ The battery has four states:
 |DISCHARGING|Battery reaches lower SOC limit|SOC<=20% (overrides 5-second residence time)|IDLE|
 | DISCHARGING | Fault is reported | fault = true (immediate override) | FAULT |
 |IDLE|Fault is reported|fault=true(immediate override)| FAULT | 
-| FAULT | Fault recovery and explicit reset | Fresh consistent telemetry and explicit reset; recovery destination needs confirmation (?) | ? |
+| FAULT | Fault recovery and explicit reset | Fresh, valid and consistent telemetry; fault is false; faultCleared = true; explicit RESET event | IDLE |
 
 ## 3. Additional Rules
 
