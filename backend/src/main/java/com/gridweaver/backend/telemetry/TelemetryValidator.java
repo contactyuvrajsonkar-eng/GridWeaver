@@ -1,9 +1,11 @@
 package com.gridweaver.backend.telemetry;
 
+import org.springframework.stereotype.Component;
 import java.util.UUID;
+
 import java.util.ArrayList;
 import java.util.List;
-
+@Component
 public class TelemetryValidator {
 
 	public List<String> validate(TelemetryEvent event) {
