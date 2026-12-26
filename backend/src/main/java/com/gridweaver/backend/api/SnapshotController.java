@@ -1,4 +1,6 @@
 package com.gridweaver.backend.api;
+import com.gridweaver.backend.ingestion.IngestionMetrics;
+import com.gridweaver.backend.state.DeviceStateStore;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -7,21 +9,41 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 
+
 public class SnapshotController {
+	private final DeviceStateStore store;
+	private final IngestionMetrics ingestionMetrics;
+	public SnapshotController(DeviceStateStore store, IngestionMetrics ingestionMetrics) {
+	    this.store = store;
+	    this.ingestionMetrics = ingestionMetrics;
+	}
 @GetMapping("/snapshot")
 public SnapshotResponse getSnapshot()
 {
+	List<NodeView> nodes = store.getAll()
+	        .values()
+	        .stream()
+	        .map(event -> new NodeView(
+	                event.deviceId(),
+	                event.deviceType(),
+	                event.regionId(),
+	                null,
+	                null,
+	                "ONLINE",
+	                null
+	        ))
+	        .toList();
 	long snapshotVersion = 1L;
 	Instant generatedAt = Instant.now();
-	List<NodeView> nodes = List.of(new NodeView("solar-demo", "SOLAR", "zone-a", 18.5204, 73.8567, "ONLINE", null),
-			new NodeView("consumer-demo", "CONSUMER", "zone-a", 18.5210, 73.8570, "ONLINE", null),
-			new NodeView("battery-demo", "BATTERY", "zone-b", 18.5300, 73.8600, "ONLINE", "CHARGING"));
-	List<RegionView> regions = List.of(new RegionView("zone-a", 100.0, 60.0, 60.0),
-			new RegionView("zone-b", 80.0, 50.0, 62.5));
-	List<TransferView> transfers = List.of(
-		    new TransferView("zone-a", "zone-b", 15.0)
-		);
-	MetricsView metrics = new MetricsView(45, 0, 0, 0);
+	List<RegionView> regions = List.of();
+	List<TransferView> transfers = List.of();
+	MetricsView metrics = new MetricsView(
+	        ingestionMetrics.getParsedCount(),
+	        ingestionMetrics.getRejectedCount(),
+	        ingestionMetrics.getOversizedCount(),
+	        ingestionMetrics.getInvalidUtf8Count(),
+	        ingestionMetrics.getStaleCount()
+	);
 	return new SnapshotResponse(snapshotVersion, generatedAt, nodes, regions, transfers, metrics);
 
 }
