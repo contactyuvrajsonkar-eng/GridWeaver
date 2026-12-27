@@ -53,6 +53,8 @@
         "parsed": 45,
         "rejected": 0,
         "oversized": 0,
-        "invalidUtf8": 0
+        "invalidUtf8": 0,
+        "malformedJson":0,
+        "validationFailed":0
     }
 }
