@@ -119,4 +119,81 @@ class BatteryStateMachineTest {
 			TransitionResult result = machine.evaluate(currentState, input);
 			assertEquals(BatteryState.IDLE,result.newState());
 		}
+		@Test
+		void shouldStayInFaultWhenHealthyReadingArrivesWithoutReset() {
+		 BatteryState currentState = BatteryState.FAULT;	
+         BatteryInput input=new BatteryInput(50,false,null,null,10,true,true,false,null);
+         TransitionResult result = machine.evaluate(currentState, input);
+         assertEquals(BatteryState.FAULT, result.newState());
+         assertFalse(result.reason().isBlank());
+		}
+		
+		@Test
+		void shouldResetFaultToIdleWhenAllFourGuardsPass() {
+			BatteryInput input = new BatteryInput(50, false, null, null, 10, true, true, true, null);
+			BatteryState currentState = BatteryState.FAULT;
+			TransitionResult result = machine.evaluate(currentState, input);
+			assertEquals(BatteryState.IDLE, result.newState());
+			assertEquals(0.0, result.requestedPowerKw());
+		}
+		@Test
+		void shouldStayInFaultWhenResetTelemetryIsStale() {
+			BatteryInput input = new BatteryInput(50, false, null, null, 10, false, true, true, null);
+			BatteryState currentState = BatteryState.FAULT;
+			TransitionResult result = machine.evaluate(currentState, input);
+			assertEquals(BatteryState.FAULT, result.newState());
+			assertTrue(result.reason().contains("stale"));
+		}
+		@Test
+		void shouldStayInFaultWhenResetTelemetryIsInconsistent() {
+			BatteryInput input = new BatteryInput(50, false, null, null, 10, true, false, true, null);
+			BatteryState currentState = BatteryState.FAULT;
+			TransitionResult result = machine.evaluate(currentState, input);
+
+			assertEquals(BatteryState.FAULT, result.newState());
+			assertTrue(result.reason().contains("inconsistent"));
+		}
+		@Test
+		void shouldStayInFaultWhenFaultIsStillActiveDuringReset() {
+			BatteryInput input = new BatteryInput(50, true, null, null, 10, true, true, true, null);
+			BatteryState currentState = BatteryState.FAULT;
+			TransitionResult result = machine.evaluate(currentState, input);
+
+			assertEquals(BatteryState.FAULT, result.newState());
+			assertTrue(result.reason().contains("fault is still active"));
+		}
+		@Test
+		void shouldStayInFaultWhenFaultCauseIsNotCleared() {
+			BatteryInput input = new BatteryInput(50, false, null, null, 10, true, true, true, FaultCause.REPORTED_FAULT);
+			TransitionResult result = machine.evaluate(BatteryState.FAULT, input);
+			assertEquals(BatteryState.FAULT, result.newState());
+			assertTrue(result.reason().contains("fault cause is not cleared"));
+		}
+		@Test
+		void shouldIgnoreResetWhenBatteryIsIdle() {
+			BatteryInput input = new BatteryInput(50, false, null, null, 10, true, true, true, null);
+			TransitionResult result = machine.evaluate(BatteryState.IDLE, input);
+			assertEquals(BatteryState.IDLE, result.newState());
+		}
+		@Test
+		void shouldIgnoreResetWhenBatteryIsCharging() {
+			BatteryInput input = new BatteryInput(50, false, null, null, 10, true, true, true, null);
+			TransitionResult result = machine.evaluate(BatteryState.CHARGING, input);
+			assertEquals(BatteryState.CHARGING, result.newState());
+		}
+		@Test
+		void shouldIgnoreResetWhenBatteryIsDischarging() {
+			BatteryInput input = new BatteryInput(50, false, null, null, 10, true, true, true, null);
+			TransitionResult result = machine.evaluate(BatteryState.DISCHARGING, input);
+			assertEquals(BatteryState.DISCHARGING, result.newState());
+		}
+		@Test
+		void shouldResetToIdleAfterFaultAtFullSoc() {
+			BatteryInput faultInput = new BatteryInput(100, true, null, null, 10, true, true, false, FaultCause.REPORTED_FAULT);
+			TransitionResult faultResult = machine.evaluate(BatteryState.CHARGING, faultInput);
+			assertEquals(BatteryState.FAULT, faultResult.newState());
+			BatteryInput resetInput = new BatteryInput(100, false, null, null, 10, true, true, true, null);
+			TransitionResult resetResult = machine.evaluate(BatteryState.FAULT, resetInput);
+			assertEquals(BatteryState.IDLE, resetResult.newState());
+		}
 }
