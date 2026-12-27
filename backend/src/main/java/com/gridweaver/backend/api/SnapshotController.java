@@ -17,33 +17,17 @@ public class SnapshotController {
 	    this.store = store;
 	    this.ingestionMetrics = ingestionMetrics;
 	}
-@GetMapping("/snapshot")
-public SnapshotResponse getSnapshot()
-{
-	List<NodeView> nodes = store.getAll()
-	        .values()
-	        .stream()
-	        .map(event -> new NodeView(
-	                event.deviceId(),
-	                event.deviceType(),
-	                event.regionId(),
-	                null,
-	                null,
-	                "ONLINE",
-	                null
-	        ))
-	        .toList();
+
+	@GetMapping("/snapshot")
+	public SnapshotResponse getSnapshot() {
+		List<NodeView> nodes = store.getAll().values().stream().map(event -> new NodeView(event.deviceId(),
+				event.deviceType(), event.regionId(), null, null, "ONLINE", null)).toList();
 	long snapshotVersion = 1L;
 	Instant generatedAt = Instant.now();
 	List<RegionView> regions = List.of();
 	List<TransferView> transfers = List.of();
-	MetricsView metrics = new MetricsView(
-	        ingestionMetrics.getParsedCount(),
-	        ingestionMetrics.getRejectedCount(),
-	        ingestionMetrics.getOversizedCount(),
-	        ingestionMetrics.getInvalidUtf8Count(),
-	        ingestionMetrics.getStaleCount()
-	);
+	MetricsView metrics = new MetricsView(ingestionMetrics.getParsedCount(), ingestionMetrics.getRejectedCount(),ingestionMetrics.getOversizedCount(), ingestionMetrics.getInvalidUtf8Count(),
+			ingestionMetrics.getStaleCount(),ingestionMetrics.getMalformedJsonCount(),ingestionMetrics.getValidationFailedCount());
 	return new SnapshotResponse(snapshotVersion, generatedAt, nodes, regions, transfers, metrics);
 
 }
