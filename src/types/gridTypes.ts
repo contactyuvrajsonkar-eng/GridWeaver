@@ -11,8 +11,8 @@ export interface GridDevice {
   deviceId: string
   deviceType: DeviceType
   regionId: string
-  latitude: number
-  longitude: number
+  latitude?: number | null
+  longitude?: number | null
   connectionStatus: string
 
   batteryState?: BatteryState
@@ -41,6 +41,9 @@ export interface GridIngestionMetrics {
   rejected: number
   oversized: number
   invalidUtf8: number
+  stale: number
+  malformedJson: number
+  validationFailed: number
 }
 
 export interface GridSnapshot {

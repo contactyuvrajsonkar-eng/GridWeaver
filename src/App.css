@@ -768,3 +768,77 @@ button:focus-visible {
     font-size: 9px;
   }
 }
+
+/* ==============================
+   INGESTION METRICS - COMPACT UI
+============================== */
+
+.ingestion-section {
+  margin-top: 32px;
+}
+
+.ingestion-section > h2 {
+  font-size: 21px;
+  margin-bottom: 6px;
+  color: #f8fafc;
+}
+
+.ingestion-section > p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.ingestion-section .metrics-grid {
+  margin-top: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ingestion-section .metric-card {
+  min-height: 155px;
+  padding: 20px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #152640, #101c30);
+}
+
+.ingestion-section .metric-card-top {
+  margin-bottom: 18px;
+}
+
+.ingestion-section .metric-card-top h3 {
+  font-size: 13px;
+}
+
+.ingestion-section .metric-icon {
+  width: 38px;
+  height: 38px;
+  font-size: 21px;
+  border-radius: 10px;
+}
+
+.ingestion-section .metric-value span {
+  font-size: 30px;
+}
+
+.ingestion-section .metric-value small {
+  font-size: 12px;
+}
+
+.ingestion-section .metric-description {
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+@media (max-width: 1100px) {
+  .ingestion-section .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .ingestion-section .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
