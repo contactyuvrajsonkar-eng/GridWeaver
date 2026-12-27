@@ -29,13 +29,12 @@ The battery has four states:
 |DISCHARGING|Battery reaches lower SOC limit|SOC<=20% (overrides 5-second residence time)|IDLE|
 | DISCHARGING | Fault is reported | fault = true (immediate override) | FAULT |
 |IDLE|Fault is reported|fault=true(immediate override)| FAULT | 
-| FAULT | Fault recovery and explicit reset | Fresh, valid and consistent telemetry; fault is false; faultCleared = true; explicit RESET event | IDLE |
+| FAULT | Fault recovery and explicit reset | Fresh telemetry; consistent telemetry; fault = false; currentFaultCause = null; explicit RESET event | IDLE |
 
 ## 3. Additional Rules
 
 1. FAULT overrides all normal battery states.
-2. Normal state transitions require a minimum residence
-   time of 5 seconds.
+2. Normal state transitions are subject to a proposed minimum residence time of 5 seconds (pending implementation and confirmation).
 3. Fault and SOC protection override the 5-second rule.
 4. Charging is allowed only from available surplus power.
 5. Maximum charging power per battery is initially 5 kW.
@@ -50,3 +49,10 @@ The battery has four states:
     resume the previous command.
 13. Regional power allocation must respect battery SOC,
     energy capacity, power ratings and available power budgets.
+14. A battery can transition from FAULT to IDLE only after an explicit RESET event and successful validation of all four safety checks:
+    - telemetryFresh = true
+    - telemetryConsistent = true
+    - fault = false
+    - currentFaultCause = null
+15. If any RESET safety check fails, the battery remains in FAULT with a rejection reason.
+16. On successful RESET, requestedBatteryPowerKw is set to 0.0 kW.
