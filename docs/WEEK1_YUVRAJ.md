@@ -31,6 +31,11 @@ reports, load-test tools and integration-test scripts have also been pushed.
   **HTTP 200** and a demo JSON snapshot from `http://127.0.0.1:18080/api/snapshot`.
 - [ ] Verify the **live 20-event replay** against Harsh's ingestion/state backend.
   Check accepted/rejected counts and match the replayed devices to their latest snapshot readings.
+- [x] Exact battery replay on backend `7214abf`: resending the same event ID and
+  sequence `7` increased the `stale` counter by 1.
+- [ ] Verify event-ID deduplication independently of the sequence check.
+- [ ] Verify rejection of a lower sequence with a fresh event ID. The sequence
+  `6` probe showed no change in the recorded counters.
 - [ ] Verify that the **shared browser UI** shows the same device and reading as
   the live backend snapshot.
 
