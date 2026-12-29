@@ -86,7 +86,7 @@ public class TelemetryValidatorTest {
 	@Test
 	void shouldRejectBatterySocAbove100() {
 		TelemetryValidator validator=new TelemetryValidator();
-		TelemetryEvent event=new TelemetryEvent("battery-01","550e8400-e29b-41d4-a716-446655440000","2026-12-24T10:00:00Z","BATTERY","1.0","zone-a",1,false,null,null,101,-5.0);
+		TelemetryEvent event=new TelemetryEvent("battery-01","550e8400-e29b-41d4-a716-446655440000","2026-12-24T10:00:00Z","BATTERY","1.0","zone-a",1,false,null,null,101.0,-5.0);
 		List<String> problems = validator.validate(event);
 		assertFalse(problems.isEmpty());
 	}
@@ -94,7 +94,7 @@ public class TelemetryValidatorTest {
 	@Test
 	void shouldRejectBatterySocBelowZero() {
 		TelemetryValidator validator=new TelemetryValidator();
-		TelemetryEvent event=new TelemetryEvent("battery-01","550e8400-e29b-41d4-a716-446655440000","2026-12-24T10:00:00Z","BATTERY","1.0","zone-a",1,false,null,null,-1,-5.0);
+		TelemetryEvent event=new TelemetryEvent("battery-01","550e8400-e29b-41d4-a716-446655440000","2026-12-24T10:00:00Z","BATTERY","1.0","zone-a",1,false,null,null,-1.0,-5.0);
 		List<String> problems = validator.validate(event);
 		assertFalse(problems.isEmpty());
 	}
@@ -102,7 +102,7 @@ public class TelemetryValidatorTest {
 	@Test
 	void shouldRejectBatteryWhenPowerIsMissing() {
 		TelemetryValidator validator=new TelemetryValidator();
-		TelemetryEvent event=new TelemetryEvent("battery-01","550e8400-e29b-41d4-a716-446655440000","2026-12-24T10:00:00Z","BATTERY","1.0","zone-a",1,false,null,null,75,null);
+		TelemetryEvent event=new TelemetryEvent("battery-01","550e8400-e29b-41d4-a716-446655440000","2026-12-24T10:00:00Z","BATTERY","1.0","zone-a",1,false,null,null,75.0,null);
 		List<String> problems = validator.validate(event);
 		assertFalse(problems.isEmpty());
 	}
@@ -110,7 +110,7 @@ public class TelemetryValidatorTest {
 	@Test
 	void shouldRejectSequenceWhenZero() {
 		TelemetryValidator validator=new TelemetryValidator();
-		TelemetryEvent event=new TelemetryEvent("battery-01","550e8400-e29b-41d4-a716-446655440000","2026-12-24T10:00:00Z","BATTERY","1.0","zone-a",0,false,null,null,75,-5.0);
+		TelemetryEvent event=new TelemetryEvent("battery-01","550e8400-e29b-41d4-a716-446655440000","2026-12-24T10:00:00Z","BATTERY","1.0","zone-a",0,false,null,null,75.0,-5.0);
 		List<String> problems = validator.validate(event);
 		assertFalse(problems.isEmpty());
 	}
@@ -118,7 +118,7 @@ public class TelemetryValidatorTest {
 	@Test
 	void shouldRejectSequenceWhenNegative() {
 		TelemetryValidator validator=new TelemetryValidator();
-		TelemetryEvent event = new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z", "BATTERY", "1.0", "zone-a", -1, false, null, null, 75, -5.0);
+		TelemetryEvent event = new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z", "BATTERY", "1.0", "zone-a", -1, false, null, null, 75.0, -5.0);
 		List<String> problems = validator.validate(event);
 		assertFalse(problems.isEmpty());
 	}
@@ -132,7 +132,7 @@ public class TelemetryValidatorTest {
 	@Test
 	void shouldRejectBatteryEventWithGeneration() {
 		TelemetryValidator validator=new TelemetryValidator();
-		TelemetryEvent event = new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z", "BATTERY", "1.0", "zone-a", 1, false, 20.0, null, 75, -5.0);
+		TelemetryEvent event = new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z", "BATTERY", "1.0", "zone-a", 1, false, 20.0, null, 75.0, -5.0);
 		List<String> problems = validator.validate(event);
 		assertFalse(problems.isEmpty());
 	}
@@ -140,7 +140,7 @@ public class TelemetryValidatorTest {
 	@Test
 	void shouldAcceptBatterySocAtZero() {
 		TelemetryValidator validator=new TelemetryValidator();
-		TelemetryEvent event = new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z", "BATTERY", "1.0", "zone-a", 1, false, null, null, 0, -5.0);
+		TelemetryEvent event = new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z", "BATTERY", "1.0", "zone-a", 1, false, null, null, 0.0, -5.0);
 		List<String> problems = validator.validate(event);
 		assertTrue(problems.isEmpty());
 	}
@@ -148,7 +148,7 @@ public class TelemetryValidatorTest {
 	@Test
 	void shouldAcceptBatterySocExactly100() {
 		TelemetryValidator validator=new TelemetryValidator();
-		TelemetryEvent event = new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z", "BATTERY", "1.0", "zone-a", 1, false, null, null, 100, -5.0);
+		TelemetryEvent event = new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z", "BATTERY", "1.0", "zone-a", 1, false, null, null, 100.0, -5.0);
 		List<String> problems = validator.validate(event);
 		assertTrue(problems.isEmpty());
 	}
@@ -174,7 +174,7 @@ public class TelemetryValidatorTest {
 	
 	private TelemetryEvent validBatteryEvent() {
 		return new TelemetryEvent("battery-01", "550e8400-e29b-41d4-a716-446655440000", "2026-12-24T10:00:00Z",
-				"BATTERY", "1.0", "zone-a", 1, false, null, null, 75, -5.0);
+				"BATTERY", "1.0", "zone-a", 1, false, null, null, 75.0, -5.0);
 	}
 	
 }
