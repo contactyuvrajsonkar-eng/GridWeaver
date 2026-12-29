@@ -1,5 +1,6 @@
 package com.gridweaver.backend.battery;
-
+import org.springframework.stereotype.Component;
+@Component
 public class BatteryStateMachine {
 	
 public TransitionResult evaluate(BatteryState currentState, BatteryInput input) {
