@@ -1,4 +1,6 @@
 package com.gridweaver.backend.ingestion;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.UUID;
 import com.gridweaver.backend.ingestion.DuplicateEventIdCache;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,7 +24,7 @@ import tools.jackson.core.JacksonException;
 
 @Component
 public class LineProcessor {
-
+	private static final Logger logger =LoggerFactory.getLogger(LineProcessor.class);
 	private final ObjectMapper mapper;
 	private final TelemetryValidator validator;
 	private final IngestionMetrics metrics;
@@ -105,6 +107,7 @@ public class LineProcessor {
 		} else {
 		    metrics.incrementValidationFailed();
 		    metrics.incrementRejected();
+		    logger.warn("Rejected event for device {}: {}", event.deviceId(), problems.get(0));
 		}
 	}
 }
