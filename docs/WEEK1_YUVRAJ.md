@@ -29,8 +29,12 @@ reports, load-test tools and integration-test scripts have also been pushed.
   or skipped slots; all 50,000 distinct solar devices emitted storm telemetry.
 - [x] Verified on 23 December 2026 that Harsh's backend (`3cbbb26`) returned
   **HTTP 200** and a demo JSON snapshot from `http://127.0.0.1:18080/api/snapshot`.
-- [ ] Match the last sequence and latest reading for each replayed device to
-  its live snapshot node.
+- [ ] **Pending — Latest readings in the live snapshot.** All 3 replay device IDs
+  matched. The offline comparison could verify the latest readings for 0/3 devices
+  because every node lacked `lastSequence` and `lastObservedAt`. The solar node
+  also lacked `generationKw`, the battery node lacked `batterySocPct` and
+  `batteryPowerKw`, and the consumer node lacked `demandKw`. Repeat the replay
+  and compare a fresh snapshot once the backend exposes these fields.
 - [x] Exact battery replay on backend `7214abf`: resending the same event ID and
   sequence `7` increased the `stale` counter by 1.
 - [ ] Event-ID deduplication **failed** on backend `7214abf`. For the same
