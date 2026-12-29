@@ -20,9 +20,11 @@ public class SnapshotController {
 
 	@GetMapping("/snapshot")
 	public SnapshotResponse getSnapshot() {
-		List<NodeView> nodes = store.getAll().values().stream().map(event -> new NodeView(event.deviceId(),
-				event.deviceType(), event.regionId(), null, null, "ONLINE", null)).toList();
-	long snapshotVersion = 1L;
+		List<NodeView> nodes = store.getAll().values().stream().map(event -> new NodeView(event.getLatestEvent().deviceId(),
+				event.getLatestEvent().deviceType(), event.getLatestEvent().regionId(), null, null, "ONLINE",event.getBatteryState() == null
+					    ? null
+					    	    : event.getBatteryState().name() )).toList();
+	long snapshotVersion = store.getSnapshotVersion();
 	Instant generatedAt = Instant.now();
 	List<RegionView> regions = List.of();
 	List<TransferView> transfers = List.of();
