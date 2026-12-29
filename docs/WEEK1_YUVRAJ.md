@@ -1,6 +1,6 @@
 # Yuvraj - Week 1 status
 
-Branch: `YUVRAJ`. Updated 23 December 2026. The simulator, contracts and replay
+Branch: `YUVRAJ`. Updated 29 December 2026. The simulator, contracts and replay
 instructions were first published in `da93c17`. The Week 1 checklist, test
 reports, load-test tools and integration-test scripts have also been pushed.
 
@@ -29,8 +29,8 @@ reports, load-test tools and integration-test scripts have also been pushed.
   or skipped slots; all 50,000 distinct solar devices emitted storm telemetry.
 - [x] Verified on 23 December 2026 that Harsh's backend (`3cbbb26`) returned
   **HTTP 200** and a demo JSON snapshot from `http://127.0.0.1:18080/api/snapshot`.
-- [ ] Verify the **live 20-event replay** against Harsh's ingestion/state backend.
-  Check accepted/rejected counts and match the replayed devices to their latest snapshot readings.
+- [ ] Match the last sequence and latest reading for each replayed device to
+  its live snapshot node.
 - [x] Exact battery replay on backend `7214abf`: resending the same event ID and
   sequence `7` increased the `stale` counter by 1.
 - [ ] Event-ID deduplication **failed** on backend `7214abf`. For the same
@@ -41,8 +41,14 @@ reports, load-test tools and integration-test scripts have also been pushed.
   After battery sequence `7`, two events for the same device used sequence `6`,
   distinct fresh event IDs and current UTC timestamps. The `stale` counter rose
   from 1 to 3, `rejected` increased by 2, and `parsed` stayed unchanged.
-- [ ] Verify that the **shared browser UI** shows the same device and reading as
-  the live backend snapshot.
+- [x] **PASS — Live snapshot in Usha's dashboard.** With dashboard `4438cc2`
+  connected to backend `7214abf` on port `18081`, the browser received HTTP 200
+  from `/api/snapshot`. The response showed `metrics.parsed = 20` and all three
+  replay device IDs, with no extras. The dashboard showed 3 connected devices.
+- [ ] **Pending — Live battery CHARGING check.** The Battery Status card showed
+  `replay-422b604e40134012a73acf45fc134cff-d1` in `zone-a` with state `UNKNOWN`.
+  Recheck when the live snapshot reports `batteryState` as `CHARGING` and confirm
+  the card displays `CHARGING` for that same device.
 
 The HTTP 200 response contained three demo nodes, including `battery-demo` in
 `CHARGING` state. In commit `3cbbb26`, the controller returns fixed node values,
@@ -52,7 +58,7 @@ readings and counters produced by the test run itself.
 For the Week 1 browser check, select one replay device. Save the real backend
 snapshot and check that the device ID, last sequence and latest reading match
 the replay. Open the shared team UI on that same backend and capture the
-matching device and value. In the reviewed frontend version, the
+matching device and value. In the earlier frontend version `0179b88`, the
 [dashboard](https://github.com/contactyuvrajsonkar-eng/GridWeaver/blob/0179b8812a88d4533368dd5dd94c28ad6cb275f3/src/pages/Dashboard.tsx#L17-L56)
 displays fixed values, and the
 [map page](https://github.com/contactyuvrajsonkar-eng/GridWeaver/blob/0179b8812a88d4533368dd5dd94c28ad6cb275f3/src/App.tsx#L66-L75)
@@ -67,15 +73,15 @@ timestamps printed by the replay command when looking up the records.
 | BATTERY | 7 | 55.5% SOC, 2.0 kW battery power |
 | CONSUMER | 6 | 3.0 kW demand |
 
-Once the TCP ingestion service updates the live snapshot, run the following
+To repeat the live replay check against backend `7214abf`, run the following
 from the project root in **CMD**. These commands assume TCP port `9000` and
-HTTP port `18080`. Use a fresh output directory for each run. After the replay,
+HTTP port `18081`. Use a fresh output directory for each run. After the replay,
 wait for backend processing to finish before saving the snapshot.
 
 ```bat
 mkdir tmp\week1-live-check
 python scripts\replay-telemetry.py --port 9000 > tmp\week1-live-check\replay.jsonl
-curl.exe -fsS http://127.0.0.1:18080/api/snapshot -o tmp\week1-live-check\snapshot.json
+curl.exe -fsS http://127.0.0.1:18081/api/snapshot -o tmp\week1-live-check\snapshot.json
 python scripts\compare-replay-snapshot.py tmp\week1-live-check\replay.jsonl tmp\week1-live-check\snapshot.json
 ```
 
