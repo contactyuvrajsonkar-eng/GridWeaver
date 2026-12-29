@@ -1,6 +1,15 @@
 package com.gridweaver.backend.ingestion;
 
+import org.springframework.beans.factory.annotation.Value;
+import com.gridweaver.backend.battery.FaultCause;
+import com.gridweaver.backend.battery.BatteryInput;
+
+import com.gridweaver.backend.battery.BatteryState;
+import com.gridweaver.backend.battery.BatteryStateMachine;
+import com.gridweaver.backend.state.DeviceState;
 import java.util.List;
+import java.time.Duration;
+import java.time.Instant;
 import com.gridweaver.backend.state.DeviceStateStore;
 import org.springframework.stereotype.Component;
 
@@ -17,12 +26,16 @@ public class LineProcessor {
 	private final TelemetryValidator validator;
 	private final IngestionMetrics metrics;
 	private final DeviceStateStore store;
+	private final BatteryStateMachine machine;
+	private final long freshnessSeconds;
 
-	public LineProcessor(ObjectMapper mapper, TelemetryValidator validator, IngestionMetrics metrics,DeviceStateStore store) {
+	public LineProcessor(ObjectMapper mapper, TelemetryValidator validator, IngestionMetrics metrics,DeviceStateStore store,BatteryStateMachine machine,@Value("${gridweaver.battery.freshness-seconds}") long freshnessSeconds) {
 		this.mapper = mapper;
 		this.validator = validator;
 		this.metrics = metrics;
 		this.store=store;
+		this.machine=machine;
+		this.freshnessSeconds = freshnessSeconds;
 
 	}
 
@@ -40,8 +53,39 @@ public class LineProcessor {
 		if (problems.isEmpty()) {
 
 		    boolean accepted = store.update(event);
+		    
 
 		    if (accepted) {
+		    	if (event.deviceType().equals("BATTERY")) {
+		    	DeviceState deviceState = store.getAll().get(event.deviceId());
+		    	BatteryState currentState = deviceState.getBatteryState();
+		    	long secondsInState = Duration.between(
+		    		    deviceState.getStateChangedAt(),
+		    		    Instant.now()
+		    		).getSeconds();
+		    	Instant observedAt = Instant.parse(event.observedAt());
+		    	long telemetryAgeSeconds = Duration.between(observedAt, Instant.now()).getSeconds();
+		    	boolean telemetryFresh = telemetryAgeSeconds >= 0
+		    	        && telemetryAgeSeconds <= freshnessSeconds;
+		    	BatteryInput input = new BatteryInput(event.batterySocPct(),Boolean.TRUE.equals(event.fault()),null,null,secondsInState,telemetryFresh,store.isConsistent(event.deviceId()),false,null);
+		    	var result = machine.evaluate(currentState, input);
+		    	if (currentState != BatteryState.FAULT
+		    	        && result.newState() == BatteryState.FAULT) {
+
+		    	    store.updateFaultCause(
+		    	        event.deviceId(),
+		    	        FaultCause.REPORTED_FAULT
+		    	    );
+		    	}
+		    	if (currentState == BatteryState.FAULT
+		    	        && Boolean.FALSE.equals(event.fault())
+		    	        && telemetryFresh
+		    	        && store.isConsistent(event.deviceId())) {
+
+		    	    store.updateFaultCause(event.deviceId(), null);
+		    	}
+		    	store.updateBatteryState(event.deviceId(), result.newState());
+		    	}
 		        metrics.incrementParsed();
 		    } else {
 		        metrics.incrementStale();

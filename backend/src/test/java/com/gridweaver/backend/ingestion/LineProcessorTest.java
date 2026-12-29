@@ -1,5 +1,6 @@
 package com.gridweaver.backend.ingestion;
 
+import com.gridweaver.backend.battery.BatteryStateMachine;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -15,7 +16,9 @@ class LineProcessorTest {
 	DeviceStateStore store=new DeviceStateStore();
 	IngestionMetrics metrics=new IngestionMetrics();
 	
-	LineProcessor processor=new LineProcessor(mapper,validator,metrics,store);
+	LineProcessor processor = new LineProcessor(
+		    mapper, validator, metrics, store, new BatteryStateMachine(), 5
+		);
 	@Test
 	void shouldCountRejectionsCorrectly() {
 
