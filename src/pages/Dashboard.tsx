@@ -3,8 +3,43 @@ import ConnectionStatus from '../components/ConnectionStatus'
 import EnergyChart from '../components/EnergyChart'
 import MetricCard from '../components/MetricCard'
 import TransitionLog from '../components/TransitionLog'
+import { useGrid } from '../context/GridContext'
 
 function Dashboard() {
+  const { snapshot, loading, error } = useGrid()
+
+  const regions = snapshot?.regions ?? []
+  const devices = snapshot?.nodes ?? []
+
+  const totalGeneration = regions.reduce(
+    (total, region) => total + region.generationKw,
+    0
+  )
+
+  const totalDemand = regions.reduce(
+    (total, region) => total + region.demandKw,
+    0
+  )
+
+  const connectedDevices = devices.filter(
+    (device) => device.connectionStatus === 'ONLINE'
+  ).length
+
+  const batteryDevices = devices.filter(
+    (device) =>
+      device.deviceType === 'BATTERY' &&
+      typeof device.batterySocPct === 'number'
+  )
+
+  const averageBattery = batteryDevices.length
+    ? batteryDevices.reduce(
+        (total, device) => total + (device.batterySocPct ?? 0),
+        0
+      ) / batteryDevices.length
+    : null
+
+  const isConnected = !loading && !error && snapshot !== null
+
   return (
     <div className="dashboard">
       <div className="welcome-section">
@@ -15,10 +50,16 @@ function Dashboard() {
         </p>
       </div>
 
+      {error && (
+        <p className="error-message">
+          Unable to load grid data: {error}
+        </p>
+      )}
+
       <div className="metrics-grid">
         <MetricCard
           title="Solar Generation"
-          value="850"
+          value={totalGeneration.toFixed(1)}
           unit="kW"
           icon="☀️"
           description="Total solar power generated"
@@ -26,7 +67,7 @@ function Dashboard() {
 
         <MetricCard
           title="Energy Demand"
-          value="620"
+          value={totalDemand.toFixed(1)}
           unit="kW"
           icon="⚡"
           description="Current electricity demand"
@@ -34,7 +75,7 @@ function Dashboard() {
 
         <MetricCard
           title="Connected Devices"
-          value="128"
+          value={String(connectedDevices)}
           unit="Devices"
           icon="📡"
           description="Devices connected to the grid"
@@ -42,7 +83,7 @@ function Dashboard() {
 
         <MetricCard
           title="Battery Status"
-          value="75"
+          value={averageBattery === null ? '--' : averageBattery.toFixed(1)}
           unit="%"
           icon="🔋"
           description="Average battery charge level"
@@ -54,8 +95,12 @@ function Dashboard() {
       <TransitionLog />
 
       <ConnectionStatus
-        isConnected={true}
-        lastUpdated="Just now"
+        isConnected={isConnected}
+        lastUpdated={
+          snapshot?.generatedAt
+            ? new Date(snapshot.generatedAt).toLocaleTimeString()
+            : 'Waiting for data'
+        }
       />
     </div>
   )

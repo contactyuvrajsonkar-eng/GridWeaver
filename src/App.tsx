@@ -2,10 +2,14 @@
 import { useState } from 'react'
 import Dashboard from './pages/Dashboard'
 import LiveMap from './pages/LiveMap'
+import { GridProvider, useGrid } from './context/GridContext'
 import './App.css'
 
-function App() {
+function AppContent() {
   const [activePage, setActivePage] = useState('dashboard')
+  const { snapshot, loading, error } = useGrid()
+
+  const isConnected = snapshot !== null && error === null
 
   return (
     <div className="app-layout">
@@ -40,8 +44,16 @@ function App() {
 
         <div className="sidebar-bottom">
           <div className="system-status">
-            <span className="status-dot"></span>
-            System Online
+            <span
+              className={`status-dot ${
+                isConnected ? 'connected' : 'disconnected'
+              }`}
+            />
+            {isConnected
+              ? 'System Online'
+              : loading
+                ? 'Connecting...'
+                : 'System Offline'}
           </div>
           <p>GridWeaver v1.0</p>
         </div>
@@ -64,21 +76,33 @@ function App() {
 
           <div className="topbar-right">
             <span className="live-indicator">
-              <span className="status-dot"></span>
-              LIVE
+              <span
+                className={`status-dot ${
+                  isConnected ? 'connected' : 'disconnected'
+                }`}
+              />
+              {isConnected ? 'LIVE' : loading ? 'CONNECTING' : 'OFFLINE'}
             </span>
           </div>
         </header>
 
         <section className="page-content">
           {activePage === 'dashboard' ? (
-              <Dashboard />
-            ) : (
-              <LiveMap />
+            <Dashboard />
+          ) : (
+            <LiveMap />
           )}
         </section>
       </main>
     </div>
+  )
+}
+
+function App() {
+  return (
+    <GridProvider>
+      <AppContent />
+    </GridProvider>
   )
 }
 
