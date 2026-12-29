@@ -1,23 +1,33 @@
 
-import EnergyChart from '../components/EnergyChart'
 import MetricCard from '../components/MetricCard'
 import BatteryCard from '../components/BatteryCard'
 import { useGrid } from '../context/GridContext'
 
 function Dashboard() {
   const { snapshot } = useGrid()
-  const metrics = snapshot?.metrics
 
   const solarGeneration =
-    snapshot?.regions.reduce((total, region) => total + region.generationKw, 0) ?? 0
+    snapshot?.regions.reduce(
+      (total, region) => total + region.generationKw,
+      0
+    ) ?? 0
 
   const energyDemand =
-    snapshot?.regions.reduce((total, region) => total + region.demandKw, 0) ?? 0
+    snapshot?.regions.reduce(
+      (total, region) => total + region.demandKw,
+      0
+    ) ?? 0
 
   const connectedDevices = snapshot?.nodes.length ?? 0
 
-  const metricValue = (value?: number) =>
-    value === undefined ? '--' : String(value)
+  const batteryDevices =
+    snapshot?.nodes.filter((node) => node.deviceType === 'BATTERY') ?? []
+
+  const batteryCount = (state: string) =>
+    batteryDevices.filter((device) => device.batteryState === state).length
+
+  const batteryValue = (state: string) =>
+    snapshot ? String(batteryCount(state)) : '--'
 
   return (
     <div className="dashboard">
@@ -57,70 +67,44 @@ function Dashboard() {
         <BatteryCard />
       </div>
 
-      <div className="ingestion-section">
-        <h2>Ingestion Metrics</h2>
-        <p>Monitor incoming telemetry events and ingestion errors.</p>
+      <div className="battery-states-section">
+        <h2>Battery State Overview</h2>
+        <p>Live battery states reported by backend telemetry.</p>
 
         <div className="metrics-grid">
           <MetricCard
-            title="Parsed Events"
-            value={metricValue(metrics?.parsed)}
-            unit="Events"
-            icon="📥"
-            description="Successfully parsed events"
+            title="Charging"
+            value={batteryValue('CHARGING')}
+            unit="Batteries"
+            icon="🔋"
+            description="Batteries currently charging"
           />
 
           <MetricCard
-            title="Rejected Events"
-            value={metricValue(metrics?.rejected)}
-            unit="Events"
+            title="Discharging"
+            value={batteryValue('DISCHARGING')}
+            unit="Batteries"
+            icon="⚡"
+            description="Batteries supplying power"
+          />
+
+          <MetricCard
+            title="Idle"
+            value={batteryValue('IDLE')}
+            unit="Batteries"
+            icon="⏸️"
+            description="Batteries currently idle"
+          />
+
+          <MetricCard
+            title="Fault"
+            value={batteryValue('FAULT')}
+            unit="Batteries"
             icon="⚠️"
-            description="Total rejected events"
-          />
-
-          <MetricCard
-            title="Malformed JSON"
-            value={metricValue(metrics?.malformedJson)}
-            unit="Errors"
-            icon="📄"
-            description="Invalid JSON messages"
-          />
-
-          <MetricCard
-            title="Validation Failed"
-            value={metricValue(metrics?.validationFailed)}
-            unit="Errors"
-            icon="❌"
-            description="Events that failed validation"
-          />
-
-          <MetricCard
-            title="Oversized Messages"
-            value={metricValue(metrics?.oversized)}
-            unit="Errors"
-            icon="📦"
-            description="Messages exceeding size limits"
-          />
-
-          <MetricCard
-            title="Invalid UTF-8"
-            value={metricValue(metrics?.invalidUtf8)}
-            unit="Errors"
-            icon="🔤"
-            description="Invalid text encoding"
-          />
-
-          <MetricCard
-            title="Stale Events"
-            value={metricValue(metrics?.stale)}
-            unit="Events"
-            icon="⌛"
-            description="Stale telemetry events"
+            description="Batteries reporting a fault"
           />
         </div>
       </div>
-
-      <EnergyChart />
     </div>
   )
 }

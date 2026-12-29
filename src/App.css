@@ -842,3 +842,30 @@ button:focus-visible {
   }
 }
 
+/* Battery State Overview spacing and heading */
+.battery-states-section {
+  margin-top: 44px;
+  padding-top: 8px;
+}
+
+.battery-states-section > h2 {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+  color: #f1f5f9;
+  margin: 0 0 8px;
+}
+
+.battery-states-section > p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.battery-states-section .metrics-grid {
+  margin-top: 24px;
+  gap: 20px;
+}
+
