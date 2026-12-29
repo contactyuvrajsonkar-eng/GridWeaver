@@ -33,7 +33,10 @@ reports, load-test tools and integration-test scripts have also been pushed.
   Check accepted/rejected counts and match the replayed devices to their latest snapshot readings.
 - [x] Exact battery replay on backend `7214abf`: resending the same event ID and
   sequence `7` increased the `stale` counter by 1.
-- [ ] Verify event-ID deduplication independently of the sequence check.
+- [ ] Event-ID deduplication **failed** on backend `7214abf`. For the same
+  battery, sequence `2` reused the event ID already accepted at sequence `1`.
+  The backend accepted the second update (`parsed +1`, `rejected +0`, `stale +0`).
+  Retest after the backend adds an event-ID check.
 - [x] Verified lower-sequence rejection on Harsh's backend (`7214abf`).
   After battery sequence `7`, two events for the same device used sequence `6`,
   distinct fresh event IDs and current UTC timestamps. The `stale` counter rose
