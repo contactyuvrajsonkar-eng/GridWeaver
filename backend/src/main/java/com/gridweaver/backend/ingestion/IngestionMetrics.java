@@ -14,6 +14,7 @@ private final AtomicLong invalidUtf8Count= new AtomicLong(0);
 private final AtomicLong malformedJsonCount = new AtomicLong(0);
 private final AtomicLong validationFailedCount= new AtomicLong(0);
 private final AtomicLong staleCount = new AtomicLong(0);
+private final AtomicLong duplicateCount = new AtomicLong(0);
 
 public void incrementParsed()
 {
@@ -46,6 +47,9 @@ public void incrementStale()
 {
     staleCount.incrementAndGet();
 }
+public void incrementDuplicate() {
+    duplicateCount.incrementAndGet();
+}
 public long getParsedCount() {
     return parsedCount.get();
 }
@@ -72,6 +76,9 @@ public long getValidationFailedCount() {
 
 public long getStaleCount() {
     return staleCount.get();
+}
+public long getDuplicateCount() {
+    return duplicateCount.get();
 }
 	
 }

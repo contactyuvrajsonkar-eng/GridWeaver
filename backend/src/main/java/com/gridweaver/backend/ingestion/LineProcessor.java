@@ -1,5 +1,6 @@
 package com.gridweaver.backend.ingestion;
-
+import java.util.UUID;
+import com.gridweaver.backend.ingestion.DuplicateEventIdCache;
 import org.springframework.beans.factory.annotation.Value;
 import com.gridweaver.backend.battery.FaultCause;
 import com.gridweaver.backend.battery.BatteryInput;
@@ -28,14 +29,16 @@ public class LineProcessor {
 	private final DeviceStateStore store;
 	private final BatteryStateMachine machine;
 	private final long freshnessSeconds;
+	private final DuplicateEventIdCache duplicateCache;
 
-	public LineProcessor(ObjectMapper mapper, TelemetryValidator validator, IngestionMetrics metrics,DeviceStateStore store,BatteryStateMachine machine,@Value("${gridweaver.battery.freshness-seconds}") long freshnessSeconds) {
+	public LineProcessor(ObjectMapper mapper, TelemetryValidator validator, IngestionMetrics metrics,DeviceStateStore store,BatteryStateMachine machine,@Value("${gridweaver.battery.freshness-seconds}") long freshnessSeconds, DuplicateEventIdCache duplicateCache) {
 		this.mapper = mapper;
 		this.validator = validator;
 		this.metrics = metrics;
 		this.store=store;
 		this.machine=machine;
 		this.freshnessSeconds = freshnessSeconds;
+		this.duplicateCache = duplicateCache;
 
 	}
 
@@ -53,9 +56,16 @@ public class LineProcessor {
 		if (problems.isEmpty()) {
 
 		    boolean accepted = store.update(event);
-		    
+		    UUID eventId = UUID.fromString(event.eventId());
+
+		    if (duplicateCache.contains(eventId)) {
+		        metrics.incrementDuplicate();
+		        metrics.incrementRejected();
+		        return;
+		    }
 
 		    if (accepted) {
+		    	duplicateCache.remember(eventId);
 		    	if (event.deviceType().equals("BATTERY")) {
 		    	DeviceState deviceState = store.getAll().get(event.deviceId());
 		    	BatteryState currentState = deviceState.getBatteryState();
