@@ -53,6 +53,14 @@ reports, load-test tools and integration-test scripts have also been pushed.
   `replay-422b604e40134012a73acf45fc134cff-d1` in `zone-a` with state `UNKNOWN`.
   Recheck when the live snapshot reports `batteryState` as `CHARGING` and confirm
   the card displays `CHARGING` for that same device.
+- [x] **PASS — Live snapshot in Varun's Live Map.** The browser received HTTP 200
+  from `/api/snapshot` through port `5174` on frontend `18b682a` and backend
+  `7214abf`. The response showed `metrics.parsed = 20` and matched all three
+  device IDs from the replay.
+- [ ] **Pending — Map marker positions.** All three replay devices lacked coordinates.
+  The map showed `Devices plotted: 0 / 3` and `Devices without coordinates: 3`.
+  When the snapshot includes `latitude` and `longitude`, check each marker
+  against the coordinates returned for its `deviceId`.
 
 The HTTP 200 response contained three demo nodes, including `battery-demo` in
 `CHARGING` state. In commit `3cbbb26`, the controller returns fixed node values,
