@@ -82,7 +82,7 @@ public class BatteryController {
 	                telemetryFresh,
 	                telemetryConsistent,
 	                true,
-	                deviceState.getFaultCause()
+	                deviceState.getFaultCause(),event.batteryPowerKw()
 	        );
 
 	        TransitionResult result =

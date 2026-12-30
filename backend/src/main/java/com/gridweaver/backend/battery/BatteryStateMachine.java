@@ -57,6 +57,17 @@ public TransitionResult evaluate(BatteryState currentState, BatteryInput input) 
     	 {
     		 return new TransitionResult(BatteryState.FAULT,"RESET rejected: telemetry is inconsistent",null);
     	 }
+    	 if (input.soc() != null
+    		        && input.soc() >= 100.0
+    		        && input.batteryPowerKw() != null
+    		        && input.batteryPowerKw() < 0) {
+
+    		    return new TransitionResult(
+    		        BatteryState.FAULT,
+    		        "RESET rejected: inconsistent battery telemetry",
+    		        null
+    		    );
+    		}
     	 if(input.fault()==true)
     	 {
     		 return new TransitionResult(BatteryState.FAULT,"RESET rejected: fault is still active",null);
@@ -69,6 +80,17 @@ public TransitionResult evaluate(BatteryState currentState, BatteryInput input) 
     	
      }
     }
+	if (input.soc() != null
+	        && input.soc() >= 100.0
+	        && input.batteryPowerKw() != null
+	        && input.batteryPowerKw() < 0) {
+
+	    return new TransitionResult(
+	            BatteryState.FAULT,
+	            "INCONSISTENT_TELEMETRY: Battery charging at full SOC",
+	            0.0
+	    );
+	}
 	if (input.fault()) {
 
 		return new TransitionResult(BatteryState.FAULT,"Fault reported",null);

@@ -1,4 +1,7 @@
 package com.gridweaver.backend.ingestion;
+import com.gridweaver.backend.battery.BatteryState;
+import com.gridweaver.backend.battery.FaultCause;
+import java.time.Instant;
 import com.gridweaver.backend.state.DeviceState;
 import com.gridweaver.backend.battery.BatteryStateMachine;
 import org.junit.jupiter.api.Test;
@@ -224,6 +227,89 @@ class LineProcessorTest {
 			assertEquals(7.0, storedA.getLatestEvent().generationKw());
 			assertEquals(11.0, storedB.getLatestEvent().generationKw());
 
+	}
+	@Test
+	void shouldDetectInconsistentBatteryTelemetry() {
+
+	    String observedAt = Instant.now().toString();
+
+	    String event = """
+	            {
+	                "schemaVersion": "1.0",
+	                "eventId": "550e8400-e29b-41d4-a716-446655440099",
+	                "deviceId": "battery-test-01",
+	                "regionId": "zone-a",
+	                "deviceType": "BATTERY",
+	                "observedAt": "%s",
+	                "sequence": 1,
+	                "fault": false,
+	                "generationKw": null,
+	                "demandKw": null,
+	                "batterySocPct": 100.0,
+	                "batteryPowerKw": -5.0
+	            }
+	            """.formatted(observedAt);
+
+	    processor.process(event);
+
+	    DeviceState stored = store.getAll().get("battery-test-01");
+
+	    assertNotNull(stored);
+	    assertEquals(BatteryState.FAULT, stored.getBatteryState());
+	    assertEquals(FaultCause.INCONSISTENT_TELEMETRY, stored.getFaultCause());
+	}
+	@Test
+	void shouldClearInconsistentTelemetryFaultCauseWhenReadingBecomesConsistent() {
+
+	    String deviceId = "battery-recovery-01";
+
+	    String event1 = """
+	            {
+	                "schemaVersion": "1.0",
+	                "eventId": "550e8400-e29b-41d4-a716-446655440101",
+	                "deviceId": "battery-recovery-01",
+	                "regionId": "zone-a",
+	                "deviceType": "BATTERY",
+	                "observedAt": "%s",
+	                "sequence": 1,
+	                "fault": false,
+	                "generationKw": null,
+	                "demandKw": null,
+	                "batterySocPct": 100.0,
+	                "batteryPowerKw": -5.0
+	            }
+	            """.formatted(Instant.now());
+
+	    processor.process(event1);
+
+	    DeviceState faulted = store.getAll().get(deviceId);
+
+	    assertEquals(BatteryState.FAULT, faulted.getBatteryState());
+	    assertEquals(FaultCause.INCONSISTENT_TELEMETRY, faulted.getFaultCause());
+
+	    String event2 = """
+	            {
+	                "schemaVersion": "1.0",
+	                "eventId": "550e8400-e29b-41d4-a716-446655440102",
+	                "deviceId": "battery-recovery-01",
+	                "regionId": "zone-a",
+	                "deviceType": "BATTERY",
+	                "observedAt": "%s",
+	                "sequence": 2,
+	                "fault": false,
+	                "generationKw": null,
+	                "demandKw": null,
+	                "batterySocPct": 100.0,
+	                "batteryPowerKw": 0.0
+	            }
+	            """.formatted(Instant.now());
+
+	    processor.process(event2);
+
+	    DeviceState recovered = store.getAll().get(deviceId);
+
+	    assertEquals(BatteryState.FAULT, recovered.getBatteryState());
+	    assertNull(recovered.getFaultCause());
 	}
 
 }

@@ -79,20 +79,27 @@ public class LineProcessor {
 		    	long telemetryAgeSeconds = Duration.between(observedAt, Instant.now()).getSeconds();
 		    	boolean telemetryFresh = telemetryAgeSeconds >= 0
 		    	        && telemetryAgeSeconds <= freshnessSeconds;
-		    	BatteryInput input = new BatteryInput(event.batterySocPct(),Boolean.TRUE.equals(event.fault()),null,null,secondsInState,telemetryFresh,store.isConsistent(event.deviceId()),false,null);
+		    	BatteryInput input = new BatteryInput(event.batterySocPct(),Boolean.TRUE.equals(event.fault()),null,null,secondsInState,telemetryFresh,store.isConsistent(event.deviceId()),false,null,event.batteryPowerKw());
 		    	var result = machine.evaluate(currentState, input);
 		    	if (currentState != BatteryState.FAULT
 		    	        && result.newState() == BatteryState.FAULT) {
 
-		    	    store.updateFaultCause(
-		    	        event.deviceId(),
-		    	        FaultCause.REPORTED_FAULT
-		    	    );
+		    	    FaultCause cause = input.batteryPowerKw() != null
+		    	            && input.soc() != null
+		    	            && input.soc() >= 100.0
+		    	            && input.batteryPowerKw() < 0
+		    	                    ? FaultCause.INCONSISTENT_TELEMETRY
+		    	                    : FaultCause.REPORTED_FAULT;
+
+		    	    store.updateFaultCause(event.deviceId(), cause);
 		    	}
 		    	if (currentState == BatteryState.FAULT
 		    	        && Boolean.FALSE.equals(event.fault())
 		    	        && telemetryFresh
-		    	        && store.isConsistent(event.deviceId())) {
+		    	        && store.isConsistent(event.deviceId())&& !(event.batterySocPct() != null
+		    	                && event.batterySocPct() >= 100.0
+		    	                && event.batteryPowerKw() != null
+		    	                && event.batteryPowerKw() < 0)) {
 
 		    	    store.updateFaultCause(event.deviceId(), null);
 		    	}
