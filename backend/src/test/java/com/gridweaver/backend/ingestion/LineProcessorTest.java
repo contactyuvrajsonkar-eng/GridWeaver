@@ -1,5 +1,5 @@
 package com.gridweaver.backend.ingestion;
-
+import com.gridweaver.backend.state.DeviceState;
 import com.gridweaver.backend.battery.BatteryStateMachine;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,5 +47,82 @@ class LineProcessorTest {
 		assertEquals(1, metrics.getParsedCount());
 		assertEquals(1, metrics.getDuplicateCount());
 	}
+	@Test
+	void shouldKeepLatestEventForDeviceInSequenceOrder() {
+		String event1 = """
+				{
+				    "schemaVersion": "1.0",
+				    "eventId": "550e8400-e29b-41d4-a716-446655440001",
+				    "deviceId": "solar-test-01",
+				    "regionId": "zone-a",
+				    "deviceType": "SOLAR",
+				    "observedAt": "2026-12-30T09:00:00Z",
+				    "sequence": 1,
+				    "fault": false,
+				    "generationKw": 5.0,
+				    "demandKw": null,
+				    "batterySocPct": null,
+				    "batteryPowerKw": null
+				}
+				""";
+		String event2 = """
+		    {
+		        "schemaVersion": "1.0",
+		        "eventId": "550e8400-e29b-41d4-a716-446655440002",
+		        "deviceId": "solar-test-01",
+		        "regionId": "zone-a",
+		        "deviceType": "SOLAR",
+		        "observedAt": "2026-12-30T09:00:00Z",
+		        "sequence": 2,
+		        "fault": false,
+		        "generationKw": 6.0,
+		        "demandKw": null,
+		        "batterySocPct": null,
+		        "batteryPowerKw": null
+		    }
+		    """;
+		String event3 = """
+		    {
+		        "schemaVersion": "1.0",
+		        "eventId": "550e8400-e29b-41d4-a716-446655440003",
+		        "deviceId": "solar-test-01",
+		        "regionId": "zone-a",
+		        "deviceType": "SOLAR",
+		        "observedAt": "2026-12-30T09:00:00Z",
+		        "sequence": 3,
+		        "fault": false,
+		        "generationKw": 7.0,
+		        "demandKw": null,
+		        "batterySocPct": null,
+		        "batteryPowerKw": null
+		    }
+		    """;
+		
+		String olderEvent="""
+			{
+				"schemaVersion": "1.0",
+		        "eventId": "550e8400-e29b-41d4-a716-446655440004",
+		        "deviceId": "solar-test-01",
+		        "regionId": "zone-a",
+		        "deviceType": "SOLAR",
+		        "observedAt": "2026-12-30T09:00:00Z",
+		        "sequence": 2,
+		        "fault": false,
+		        "generationKw": 8.0,
+		        "demandKw": null,
+		        "batterySocPct": null,
+		        "batteryPowerKw": null	
+			}
+		""";
+		processor.process(event1);
+		processor.process(event3);
+		processor.process(olderEvent);
+		DeviceState stored = store.getAll().get("solar-test-01");
+
+		assertEquals(3, stored.getLastAcceptedSequence());
+		assertEquals(7.0, stored.getLatestEvent().generationKw());
+		assertEquals(1, metrics.getStaleCount());
+	}
+	
 
 }
