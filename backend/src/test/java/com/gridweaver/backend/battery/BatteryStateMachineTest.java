@@ -197,4 +197,28 @@ class BatteryStateMachineTest {
 			TransitionResult resetResult = machine.evaluate(BatteryState.FAULT, resetInput);
 			assertEquals(BatteryState.IDLE, resetResult.newState());
 		}
+
+		@Test
+		void shouldRefuseChargingBeforeMinimumStateDuration() {
+			BatteryInput input = new BatteryInput(85.0, false, null, 10, 4, true, true, false, null);
+			BatteryState currentState = BatteryState.IDLE;
+			TransitionResult result = machine.evaluate(currentState, input);
+			assertEquals(BatteryState.IDLE, result.newState());
+		}
+
+		@Test
+		void shouldAllowChargingAtMinimumStateDuration() {
+			BatteryInput input = new BatteryInput(85.0, false, null, 10, 5, true, true, false, null);
+			BatteryState currentState = BatteryState.IDLE;
+			TransitionResult result = machine.evaluate(currentState, input);
+			assertEquals(BatteryState.CHARGING, result.newState());
+		}
+
+		@Test
+		void shouldAllowFaultImmediatelyAtZeroSeconds() {
+			BatteryInput input = new BatteryInput(85.0, true, null, 10, 0, true, true, false, null);
+			BatteryState currentState = BatteryState.IDLE;
+			TransitionResult result = machine.evaluate(currentState, input);
+			assertEquals(BatteryState.FAULT, result.newState());
+		}
 }

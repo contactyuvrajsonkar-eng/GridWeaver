@@ -13,9 +13,10 @@ public class BatteryStateMachine {
 	private final double chargingSurplusLeave;
 	private final double gridLoadEnter;
 	private final double gridLoadLeave;	
+	private final long minimumStateDurationSeconds;
 	
 	public BatteryStateMachine() {
-	    this(85, 90, 25, 20, 10, 5, 80, 70);
+	    this(85, 90, 25, 20, 10, 5, 80, 70,5);
 	}
 	
 	@Autowired
@@ -26,7 +27,8 @@ public class BatteryStateMachine {
 			@Value("${gridweaver.battery.charging-surplus-enter:10}") double chargingSurplusEnter,
 			@Value("${gridweaver.battery.charging-surplus-leave:5}") double chargingSurplusLeave,
 			@Value("${gridweaver.battery.grid-load-enter:80}") double gridLoadEnter,
-			@Value("${gridweaver.battery.grid-load-leave:70}") double gridLoadLeave) 
+			@Value("${gridweaver.battery.grid-load-leave:70}") double gridLoadLeave,
+			@Value("${gridweaver.battery.minimum-state-duration-seconds:5}") long minimumStateDurationSeconds)
 	{
 		this.chargingStartSoc = chargingStartSoc;
 		this.chargingStopSoc = chargingStopSoc;
@@ -37,6 +39,7 @@ public class BatteryStateMachine {
 		this.chargingSurplusLeave = chargingSurplusLeave;
 		this.gridLoadEnter = gridLoadEnter;
 		this.gridLoadLeave = gridLoadLeave;
+		this.minimumStateDurationSeconds = minimumStateDurationSeconds;
 
 	}
 	
@@ -72,18 +75,18 @@ public TransitionResult evaluate(BatteryState currentState, BatteryInput input) 
 	}
 	if(currentState==BatteryState.IDLE )
 	{
-		if (input.soc() <= chargingStartSoc && input.surplusPct()!=null &&input.surplusPct()>=chargingSurplusEnter) {
+		if (input.soc() <= chargingStartSoc && input.surplusPct()!=null &&input.surplusPct()>=chargingSurplusEnter && input.secondsInState() >= minimumStateDurationSeconds) {
            
 		return new TransitionResult(BatteryState.CHARGING,"Sufficient battery SOC and surplus power available",null);
 		}
-		if(input.soc()>=dischargingStartSoc && input.gridLoadPct()!=null && input.gridLoadPct()>=gridLoadEnter) 
+		if(input.soc()>=dischargingStartSoc && input.gridLoadPct()!=null && input.gridLoadPct()>=gridLoadEnter &&input.secondsInState() >= minimumStateDurationSeconds) 
 		{
 			return new TransitionResult(BatteryState.DISCHARGING,"High grid load and sufficient battery SOC",null);
 		}
 	}
 	if(currentState==BatteryState.DISCHARGING)
 	{
-		if(input.soc()<=dischargingStopSoc|| (input.gridLoadPct() != null && input.gridLoadPct() <= gridLoadLeave))
+		if(input.soc()<=dischargingStopSoc|| (input.gridLoadPct() != null && input.gridLoadPct() <= gridLoadLeave  && input.secondsInState() >= minimumStateDurationSeconds))
 		{
 			return new TransitionResult(BatteryState.IDLE,"Discharge stop condition reached",null);
 		}
