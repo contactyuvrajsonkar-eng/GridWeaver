@@ -47,6 +47,7 @@ class LineProcessorTest {
 		assertEquals(1, metrics.getParsedCount());
 		assertEquals(1, metrics.getDuplicateCount());
 	}
+
 	@Test
 	void shouldKeepLatestEventForDeviceInSequenceOrder() {
 		String event1 = """
@@ -66,54 +67,54 @@ class LineProcessorTest {
 				}
 				""";
 		String event2 = """
-		    {
-		        "schemaVersion": "1.0",
-		        "eventId": "550e8400-e29b-41d4-a716-446655440002",
-		        "deviceId": "solar-test-01",
-		        "regionId": "zone-a",
-		        "deviceType": "SOLAR",
-		        "observedAt": "2026-12-30T09:00:00Z",
-		        "sequence": 2,
-		        "fault": false,
-		        "generationKw": 6.0,
-		        "demandKw": null,
-		        "batterySocPct": null,
-		        "batteryPowerKw": null
-		    }
-		    """;
+				{
+				    "schemaVersion": "1.0",
+				    "eventId": "550e8400-e29b-41d4-a716-446655440002",
+				    "deviceId": "solar-test-01",
+				    "regionId": "zone-a",
+				    "deviceType": "SOLAR",
+				    "observedAt": "2026-12-30T09:00:00Z",
+				    "sequence": 2,
+				    "fault": false,
+				    "generationKw": 6.0,
+				    "demandKw": null,
+				    "batterySocPct": null,
+				    "batteryPowerKw": null
+				}
+				""";
 		String event3 = """
-		    {
-		        "schemaVersion": "1.0",
-		        "eventId": "550e8400-e29b-41d4-a716-446655440003",
-		        "deviceId": "solar-test-01",
-		        "regionId": "zone-a",
-		        "deviceType": "SOLAR",
-		        "observedAt": "2026-12-30T09:00:00Z",
-		        "sequence": 3,
-		        "fault": false,
-		        "generationKw": 7.0,
-		        "demandKw": null,
-		        "batterySocPct": null,
-		        "batteryPowerKw": null
-		    }
-		    """;
-		
-		String olderEvent="""
-			{
-				"schemaVersion": "1.0",
-		        "eventId": "550e8400-e29b-41d4-a716-446655440004",
-		        "deviceId": "solar-test-01",
-		        "regionId": "zone-a",
-		        "deviceType": "SOLAR",
-		        "observedAt": "2026-12-30T09:00:00Z",
-		        "sequence": 2,
-		        "fault": false,
-		        "generationKw": 8.0,
-		        "demandKw": null,
-		        "batterySocPct": null,
-		        "batteryPowerKw": null	
-			}
-		""";
+				{
+				    "schemaVersion": "1.0",
+				    "eventId": "550e8400-e29b-41d4-a716-446655440003",
+				    "deviceId": "solar-test-01",
+				    "regionId": "zone-a",
+				    "deviceType": "SOLAR",
+				    "observedAt": "2026-12-30T09:00:00Z",
+				    "sequence": 3,
+				    "fault": false,
+				    "generationKw": 7.0,
+				    "demandKw": null,
+				    "batterySocPct": null,
+				    "batteryPowerKw": null
+				}
+				""";
+
+		String olderEvent = """
+					{
+						"schemaVersion": "1.0",
+				        "eventId": "550e8400-e29b-41d4-a716-446655440004",
+				        "deviceId": "solar-test-01",
+				        "regionId": "zone-a",
+				        "deviceType": "SOLAR",
+				        "observedAt": "2026-12-30T09:00:00Z",
+				        "sequence": 2,
+				        "fault": false,
+				        "generationKw": 8.0,
+				        "demandKw": null,
+				        "batterySocPct": null,
+				        "batteryPowerKw": null
+					}
+				""";
 		processor.process(event1);
 		processor.process(event3);
 		processor.process(olderEvent);
@@ -123,6 +124,106 @@ class LineProcessorTest {
 		assertEquals(7.0, stored.getLatestEvent().generationKw());
 		assertEquals(1, metrics.getStaleCount());
 	}
-	
+	@Test
+	void shouldMaintainIndependentSequenceForEachDevice() {
+		String solarA1 = """
+			    {
+			        "schemaVersion": "1.0",
+			        "eventId": "550e8400-e29b-41d4-a716-446655440011",
+			        "deviceId": "solar-A",
+			        "regionId": "zone-a",
+			        "deviceType": "SOLAR",
+			        "observedAt": "2026-12-30T09:00:00Z",
+			        "sequence": 1,
+			        "fault": false,
+			        "generationKw": 5.0,
+			        "demandKw": null,
+			        "batterySocPct": null,
+			        "batteryPowerKw": null
+			    }
+			    """;
+		String solarB1 = """
+			    {
+			        "schemaVersion": "1.0",
+			        "eventId": "550e8400-e29b-41d4-a716-446655440012",
+			        "deviceId": "solar-B",
+			        "regionId": "zone-a",
+			        "deviceType": "SOLAR",
+			        "observedAt": "2026-12-30T09:00:00Z",
+			        "sequence": 1,
+			        "fault": false,
+			        "generationKw": 10.0,
+			        "demandKw": null,
+			        "batterySocPct": null,
+			        "batteryPowerKw": null
+			    }
+			    """;
+		String solarA2 = """
+			    {
+			        "schemaVersion": "1.0",
+			        "eventId": "550e8400-e29b-41d4-a716-446655440013",
+			        "deviceId": "solar-A",
+			        "regionId": "zone-a",
+			        "deviceType": "SOLAR",
+			        "observedAt": "2026-12-30T09:00:00Z",
+			        "sequence": 2,
+			        "fault": false,
+			        "generationKw": 6.0,
+			        "demandKw": null,
+			        "batterySocPct": null,
+			        "batteryPowerKw": null
+			    }
+			    """;
+
+			String solarB2 = """
+			    {
+			        "schemaVersion": "1.0",
+			        "eventId": "550e8400-e29b-41d4-a716-446655440014",
+			        "deviceId": "solar-B",
+			        "regionId": "zone-a",
+			        "deviceType": "SOLAR",
+			        "observedAt": "2026-12-30T09:00:00Z",
+			        "sequence": 2,
+			        "fault": false,
+			        "generationKw": 11.0,
+			        "demandKw": null,
+			        "batterySocPct": null,
+			        "batteryPowerKw": null
+			    }
+			    """;
+
+			String solarA3 = """
+			    {
+			        "schemaVersion": "1.0",
+			        "eventId": "550e8400-e29b-41d4-a716-446655440015",
+			        "deviceId": "solar-A",
+			        "regionId": "zone-a",
+			        "deviceType": "SOLAR",
+			        "observedAt": "2026-12-30T09:00:00Z",
+			        "sequence": 3,
+			        "fault": false,
+			        "generationKw": 7.0,
+			        "demandKw": null,
+			        "batterySocPct": null,
+			        "batteryPowerKw": null
+			    }
+			    """;
+			processor.process(solarA1);
+			processor.process(solarB1);
+			processor.process(solarA2);
+			processor.process(solarB2);
+			processor.process(solarA3);
+			
+			// Read both devices from the store
+			DeviceState storedA = store.getAll().get("solar-A");
+			DeviceState storedB = store.getAll().get("solar-B");
+			
+			assertEquals(3, storedA.getLastAcceptedSequence());
+			assertEquals(2, storedB.getLastAcceptedSequence());
+			
+			assertEquals(7.0, storedA.getLatestEvent().generationKw());
+			assertEquals(11.0, storedB.getLatestEvent().generationKw());
+
+	}
 
 }
