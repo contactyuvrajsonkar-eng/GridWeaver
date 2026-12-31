@@ -115,9 +115,9 @@ public TransitionResult evaluate(BatteryState currentState, BatteryInput input) 
 	}
 	if(currentState == BatteryState.CHARGING)
 	{
-		if(input.soc()>=chargingStopSoc)
+		if(input.soc()>=chargingStopSoc||(input.surplusPct()!=null &&input.surplusPct()<=chargingSurplusLeave))
 		{
-			return new TransitionResult(BatteryState.IDLE,"Charging stopped at maximum SOC threshold",null);
+			return new TransitionResult(BatteryState.IDLE,"Charging stopped: SOC limit reached or regional surplus too low",null);
 		}
 	}
 	
