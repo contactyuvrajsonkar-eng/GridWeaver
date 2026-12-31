@@ -1,4 +1,5 @@
 package com.gridweaver.backend.ingestion;
+import com.gridweaver.backend.battery.TransitionLog;
 import com.gridweaver.backend.battery.BatteryState;
 import com.gridweaver.backend.battery.FaultCause;
 import java.time.Instant;
@@ -16,7 +17,7 @@ class LineProcessorTest {
 
 	ObjectMapper mapper=new ObjectMapper();
 	TelemetryValidator validator=new TelemetryValidator();
-	DeviceStateStore store=new DeviceStateStore();
+	DeviceStateStore store=new DeviceStateStore(new TransitionLog(1000));
 	IngestionMetrics metrics=new IngestionMetrics();
 	
 	LineProcessor processor = new LineProcessor(

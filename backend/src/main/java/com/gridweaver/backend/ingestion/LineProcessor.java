@@ -103,7 +103,11 @@ public class LineProcessor {
 
 		    	    store.updateFaultCause(event.deviceId(), null);
 		    	}
-		    	store.updateBatteryState(event.deviceId(), result.newState());
+		    	store.applyBatteryTransition(
+		    	        event.deviceId(),
+		    	        result.newState(),
+		    	        result.reason()
+		    	);
 		    	}
 		        metrics.incrementParsed();
 		    } else {

@@ -1,5 +1,5 @@
 package com.gridweaver.backend.api;
-
+import com.gridweaver.backend.battery.TransitionLog;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,7 @@ class SnapshotControllerTest {
 	@Test
 	void shouldReturnCurrentSnapshotVersion() {
 
-		DeviceStateStore store = new DeviceStateStore();
+		DeviceStateStore store = new DeviceStateStore(new TransitionLog(1000));
 		IngestionMetrics metrics = new IngestionMetrics();
 
 		SnapshotController controller = new SnapshotController(store, metrics);

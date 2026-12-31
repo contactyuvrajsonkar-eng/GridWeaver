@@ -1,4 +1,6 @@
 package com.gridweaver.backend.api;
+
+import com.gridweaver.backend.battery.TransitionLog;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -8,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.http.ResponseEntity;
 import com.gridweaver.backend.battery.BatteryState;
 import com.gridweaver.backend.battery.FaultCause;
+import com.gridweaver.backend.battery.TransitionLog;
 import com.gridweaver.backend.battery.TransitionResult;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,10 +29,12 @@ class BatteryControllerTest {
 	private DeviceStateStore store;
 	private BatteryStateMachine machine;
 	private BatteryController controller;
+	private TransitionLog transitionLog;
 
 	@BeforeEach
 	void setUp() {
-		store = new DeviceStateStore();
+		transitionLog = new TransitionLog(1000);
+		store = new DeviceStateStore(transitionLog);
 		machine = new BatteryStateMachine();
 		controller = new BatteryController(store, machine, 5);
 	}
@@ -63,109 +68,83 @@ class BatteryControllerTest {
 
 		assertEquals(404, exception.getStatusCode().value());
 	}
+
 	@Test
 	void resetBatteryShouldReturnConflictWhenBatteryIsNotInFault() {
 
-	    store.update(createBatteryEvent());
+		store.update(createBatteryEvent());
 
-	    ResponseStatusException exception = assertThrows(
-	        ResponseStatusException.class,
-	        () -> controller.resetBattery("battery-01")
-	    );
+		ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+				() -> controller.resetBattery("battery-01"));
 
-	    assertEquals(409, exception.getStatusCode().value());
+		assertEquals(409, exception.getStatusCode().value());
 	}
+
 	@Test
 	void resetBatteryShouldReturnConflictWhenFaultCauseIsNotCleared() {
 
-	    store.update(createBatteryEvent());
+		store.update(createBatteryEvent());
 
-	    store.updateBatteryState("battery-01", BatteryState.FAULT);
+		store.updateBatteryState("battery-01", BatteryState.FAULT);
 
-	    store.updateFaultCause("battery-01", FaultCause.REPORTED_FAULT);
+		store.updateFaultCause("battery-01", FaultCause.REPORTED_FAULT);
 
-	    ResponseEntity<TransitionResult> response =
-	            controller.resetBattery("battery-01");
+		ResponseEntity<TransitionResult> response = controller.resetBattery("battery-01");
 
-	    assertEquals(409, response.getStatusCode().value());
-	    assertEquals(BatteryState.FAULT, response.getBody().newState());
-	    assertEquals("RESET rejected: fault cause is not cleared",
-	            response.getBody().reason());
+		assertEquals(409, response.getStatusCode().value());
+		assertEquals(BatteryState.FAULT, response.getBody().newState());
+		assertEquals("RESET rejected: fault cause is not cleared", response.getBody().reason());
+		assertEquals(0, transitionLog.size());
 	}
+
 	@Test
 	void resetBatteryShouldSucceedWhenFaultCauseIsCleared() {
 
-	    store.update(createBatteryEvent());
+		store.update(createBatteryEvent());
 
-	    store.updateBatteryState("battery-01", BatteryState.FAULT);
+		store.updateBatteryState("battery-01", BatteryState.FAULT);
 
-	    store.updateFaultCause("battery-01", null);
+		store.updateFaultCause("battery-01", null);
 
-	    ResponseEntity<TransitionResult> response = controller.resetBattery("battery-01");
-	    TransitionResult result = response.getBody();
-	    assertEquals(200, response.getStatusCode().value());
+		ResponseEntity<TransitionResult> response = controller.resetBattery("battery-01");
+		TransitionResult result = response.getBody();
+		assertEquals(200, response.getStatusCode().value());
 
-	    assertEquals(BatteryState.IDLE, result.newState());
-	    assertEquals("RESET accepted: all safety checks passed", result.reason());
-	    assertEquals(
-	    	    BatteryState.IDLE,
-	    	    store.getAll().get("battery-01").getBatteryState()
-	    	);
+		assertEquals(BatteryState.IDLE, result.newState());
+		assertEquals("RESET accepted: all safety checks passed", result.reason());
+		assertEquals(BatteryState.IDLE, store.getAll().get("battery-01").getBatteryState());
+		assertEquals(1, transitionLog.size());
+
+		assertEquals(BatteryState.FAULT, transitionLog.getAll().get(0).previousState());
+
+		assertEquals(BatteryState.IDLE, transitionLog.getAll().get(0).newState());
 	}
+
 	@Test
 	void resetEndpointShouldRejectInconsistentTelemetryAndAcceptAfterRecovery() throws Exception {
 
-	    MockMvc mockMvc = MockMvcBuilders
-	            .standaloneSetup(controller)
-	            .build();
+		MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
 
-	    // First, create a battery with inconsistent telemetry
-	    TelemetryEvent inconsistentEvent = new TelemetryEvent(
-	            "battery-01",
-	            "event-003",
-	            Instant.now().toString(),
-	            "BATTERY",
-	            "1.0",
-	            "region-01",
-	            2,
-	            false,
-	            null,
-	            null,
-	            100.0,
-	            -5.0
-	    );
+		// First, create a battery with inconsistent telemetry
+		TelemetryEvent inconsistentEvent = new TelemetryEvent("battery-01", "event-003", Instant.now().toString(),
+				"BATTERY", "1.0", "region-01", 2, false, null, null, 100.0, -5.0);
 
-	    store.update(inconsistentEvent);
-	    store.updateBatteryState("battery-01", BatteryState.FAULT);
-	    store.updateFaultCause("battery-01", FaultCause.INCONSISTENT_TELEMETRY);
+		store.update(inconsistentEvent);
+		store.updateBatteryState("battery-01", BatteryState.FAULT);
+		store.updateFaultCause("battery-01", FaultCause.INCONSISTENT_TELEMETRY);
 
-	    // RESET should be rejected
-	    mockMvc.perform(post("/api/batteries/battery-01/reset"))
-	            .andExpect(status().isConflict());
+		// RESET should be rejected
+		mockMvc.perform(post("/api/batteries/battery-01/reset")).andExpect(status().isConflict());
 
-	    // Send consistent telemetry
-	    TelemetryEvent healthyEvent = new TelemetryEvent(
-	            "battery-01",
-	            "event-004",
-	            Instant.now().toString(),
-	            "BATTERY",
-	            "1.0",
-	            "region-01",
-	            3,
-	            false,
-	            null,
-	            null,
-	            100.0,
-	            0.0
-	    );
+		// Send consistent telemetry
+		TelemetryEvent healthyEvent = new TelemetryEvent("battery-01", "event-004", Instant.now().toString(), "BATTERY",
+				"1.0", "region-01", 3, false, null, null, 100.0, 0.0);
 
-	    store.update(healthyEvent);
-	    store.updateFaultCause("battery-01", null);
+		store.update(healthyEvent);
+		store.updateFaultCause("battery-01", null);
 
-	    // RESET should now succeed
-	    mockMvc.perform(post("/api/batteries/battery-01/reset"))
-	            .andExpect(status().isOk())
-	            .andExpect(jsonPath("$.newState").value("IDLE"))
-	            .andExpect(jsonPath("$.requestedPowerKw").value(0.0));
+		// RESET should now succeed
+		mockMvc.perform(post("/api/batteries/battery-01/reset")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.newState").value("IDLE")).andExpect(jsonPath("$.requestedPowerKw").value(0.0));
 	}
 }
