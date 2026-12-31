@@ -147,4 +147,71 @@ class BatteryControllerTest {
 		mockMvc.perform(post("/api/batteries/battery-01/reset")).andExpect(status().isOk())
 				.andExpect(jsonPath("$.newState").value("IDLE")).andExpect(jsonPath("$.requestedPowerKw").value(0.0));
 	}
+
+	@Test
+	void resetBatteryShouldRejectWhenTelemetryIsStale() {
+
+		TelemetryEvent staleEvent = new TelemetryEvent("battery-01", "event-stale",
+				Instant.now().minusSeconds(10).toString(), "BATTERY", "1.0", "region-01", 1, false, null, null, 55.5,
+				0.0);
+
+		store.update(staleEvent);
+		store.updateBatteryState("battery-01", BatteryState.FAULT);
+		store.updateFaultCause("battery-01", null);
+
+		ResponseEntity<TransitionResult> response = controller.resetBattery("battery-01");
+
+		assertEquals(409, response.getStatusCode().value());
+		assertEquals(BatteryState.FAULT, response.getBody().newState());
+		assertEquals("RESET rejected: telemetry is stale", response.getBody().reason());
+
+		assertEquals(BatteryState.FAULT, store.getAll().get("battery-01").getBatteryState());
+
+		assertEquals(0, transitionLog.size());
+	}
+
+	@Test
+	void resetBatteryShouldRejectWhenFaultIsStillActive() {
+
+		store.update(createBatteryEvent());
+
+		store.updateBatteryState("battery-01", BatteryState.FAULT);
+		store.updateFaultCause("battery-01", null);
+
+		TelemetryEvent activeFaultEvent = new TelemetryEvent("battery-01", "event-active-fault",
+				Instant.now().toString(), "BATTERY", "1.0", "region-01", 2, true, null, null, 55.5, 0.0);
+
+		store.update(activeFaultEvent);
+
+		ResponseEntity<TransitionResult> response = controller.resetBattery("battery-01");
+
+		assertEquals(409, response.getStatusCode().value());
+		assertEquals(BatteryState.FAULT, response.getBody().newState());
+		assertEquals("RESET rejected: fault is still active", response.getBody().reason());
+
+		assertEquals(BatteryState.FAULT, store.getAll().get("battery-01").getBatteryState());
+
+		assertEquals(0, transitionLog.size());
+	}
+
+	@Test
+	void healthyTelemetryAloneShouldNotClearFaultState() {
+
+		store.update(createBatteryEvent());
+
+		store.updateBatteryState("battery-01", BatteryState.FAULT);
+		store.updateFaultCause("battery-01", FaultCause.REPORTED_FAULT);
+
+	
+		TelemetryEvent healthyEvent = new TelemetryEvent("battery-01", "event-healthy", Instant.now().toString(),
+				"BATTERY", "1.0", "region-01", 2, false, null, null, 55.5, 0.0);
+
+		store.update(healthyEvent);
+
+		assertEquals(BatteryState.FAULT, store.getAll().get("battery-01").getBatteryState());
+
+		assertEquals(FaultCause.REPORTED_FAULT, store.getAll().get("battery-01").getFaultCause());
+
+		assertEquals(0, transitionLog.size());
+	}
 }
