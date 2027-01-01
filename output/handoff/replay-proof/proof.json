@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "scope": "20-event isolated replay to loopback reference receiver, not Harsh backend",
+  "framesSent": 20,
+  "receivedFrames": 20,
+  "framingErrors": 0,
+  "deviceCount": 3,
+  "freshTimestamps": true,
+  "uniqueEventIds": 20,
+  "perDeviceOrdering": "PASS",
+  "fractionalSocPresent": true,
+  "schemaValidation": "Telemetry validation: 20 events, 0 invalid, 19 negative checks passed",
+  "receiverExitCode": 0,
+  "replayExitCode": 0
+}

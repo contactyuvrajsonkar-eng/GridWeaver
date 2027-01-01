@@ -1,0 +1,64 @@
+{
+  "recordedAtUtc": "2026-12-21T09:17:15.873137+00:00",
+  "result": "PASS",
+  "scope": "Fresh build of Yuvraj simulator and benchmark modules from local source with no pre-existing module target directories. Existing developer toolchain and Maven dependency cache reused.",
+  "branch": "YUVRAJ",
+  "headCommit": "0da0f42ab01bb5ddc65256528a236e35af8225f7",
+  "stagingRoot": "tmp/clean-setup-20261221",
+  "workingTreeInputFiles": 61,
+  "inputSha256Manifest": "6d61851dae762ac1e3ac76965228d67ea1bc7078d2de6e470ce07e68ca17e62d",
+  "inputSha256ManifestPath": "tmp/clean-setup-20261221/source-sha256.txt",
+  "environment": {
+    "java": "Microsoft OpenJDK 21.0.13.1+2-LTS (same installed JDK through a local directory junction)",
+    "maven": "Apache Maven 3.9.16",
+    "mavenArgs": "--offline",
+    "python": "3.11.9",
+    "jsonschema": "4.26.0"
+  },
+  "buildCommand": "cmd.exe /d /c scripts\\test-all.cmd",
+  "buildExitCode": 0,
+  "modules": {
+    "simulator": {
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "benchmarks": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "fixtures": {
+    "checked": 24,
+    "invalid": 0,
+    "negativeChecks": 19
+  },
+  "buildLog": "tmp/clean-setup-20261221/test-all.log",
+  "buildLogSha256": "1040caa3060683e1fed391394bfc69d24bab061808da5682a052404ce899bc8a",
+  "freshJar": {
+    "path": "simulator/target/gridweaver-simulator-0.1.0-SNAPSHOT.jar",
+    "sha256": "073bb7cc6e7bbf8f8921059cb829811b4896c298cf3c2eaa1db226ced366720e",
+    "arguments": [
+      "--device-type",
+      "mixed",
+      "--scenario",
+      "both"
+    ],
+    "generated": 6,
+    "schemaValid": 6,
+    "output": "tmp/clean-setup-20261221/smoke.jsonl"
+  },
+  "standaloneCmdSmoke": {
+    "command": "scripts\\run-simulator.cmd",
+    "schemaValid": 2,
+    "scenarios": [
+      "NORMAL",
+      "STORM"
+    ],
+    "output": "tmp/clean-setup-20261221/cli-smoke.jsonl"
+  },
+  "limitations": "No fresh network dependency fetch, Kafka app, backend or UI install tested in this isolated source build."
+}

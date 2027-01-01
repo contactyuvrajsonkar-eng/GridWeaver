@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "proof": "Two distinct CLI JVM processes, same persistent physical device identity",
+  "devicePrefix": "physical-proof",
+  "wireDeviceId": "physical-proof-d0",
+  "firstProcessSentSequenceMin": 1,
+  "firstProcessSentSequenceMax": 2,
+  "firstProcessReservedThrough": 34,
+  "secondProcessSentSequenceMin": 35,
+  "secondProcessSentSequenceMax": 36,
+  "identityMode": "persistent",
+  "namespaceId": "737a6e33-0e1c-4129-8b66-792a18650bad",
+  "namespaceIdUnchanged": true,
+  "simulatorJarSha256": "EA23C7B5A805CD1474A7F12D5C27CD57F32ABE309593A8A8362D970E43125121",
+  "testReceipt": "simulator/target/surefire-reports: 24 tests passed, including real Runtime.halt(23) crash and cross-process namespace lock rejection",
+  "reportDirectory": "simulator/target/reports/persistent-restart-proof-1d0aa852"
+}
