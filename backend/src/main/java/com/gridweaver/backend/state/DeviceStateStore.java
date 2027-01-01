@@ -94,9 +94,9 @@ public class DeviceStateStore {
 				Instant now = Instant.now();
 				DeviceState updated = new DeviceState(existing.getLatestEvent(), existing.getLastAcceptedSequence(),
 						newState, now, existing.getFaultCause());
-				TransitionRecord record = new TransitionRecord(UUID.randomUUID(), existing.getLatestEvent().eventId(),
-						existing.getLatestEvent().deviceId(), existing.getLatestEvent().regionId(), previousState,
-						newState, reason, now);
+				TransitionRecord record = new TransitionRecord(0L, UUID.randomUUID(),
+						existing.getLatestEvent().eventId(), existing.getLatestEvent().deviceId(),
+						existing.getLatestEvent().regionId(), previousState, newState, reason, now);
 				transitionLog.add(record);
 				return updated;
 			}

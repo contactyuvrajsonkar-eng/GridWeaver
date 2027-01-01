@@ -13,7 +13,7 @@ class TransitionRecordTest {
 	void shouldStoreTransitionId() {
 		UUID id = UUID.randomUUID();
 		Instant time = Instant.now();
-		TransitionRecord record= new TransitionRecord(id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
+		TransitionRecord record= new TransitionRecord(0L,id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
 		assertEquals(id,record.transitionId());
 	}
 
@@ -21,7 +21,7 @@ class TransitionRecordTest {
 	void shouldStoreEventId() {
 		UUID id = UUID.randomUUID();
 		Instant time = Instant.now();
-		TransitionRecord record= new TransitionRecord(id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
+		TransitionRecord record= new TransitionRecord(0L,id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
 		assertEquals("event-101",record.eventId());
 	}
 	
@@ -29,35 +29,35 @@ class TransitionRecordTest {
 	void shouldStoreDeviceId() {
 		UUID id = UUID.randomUUID();
 		Instant time = Instant.now();
-		TransitionRecord record= new TransitionRecord(id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
+		TransitionRecord record= new TransitionRecord(0L,id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
 		assertEquals("battery-101",record.deviceId());
 	}
 	@Test
 	void shouldStoreRegionId() {
 		UUID id = UUID.randomUUID();
 		Instant time = Instant.now();
-		TransitionRecord record= new TransitionRecord(id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
+		TransitionRecord record= new TransitionRecord(0L,id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
 		assertEquals("region-01",record.regionId());
 	}
 	@Test
 	void shouldStorePreviousState() {
 		UUID id = UUID.randomUUID();
 		Instant time = Instant.now();
-		TransitionRecord record= new TransitionRecord(id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
+		TransitionRecord record= new TransitionRecord(0L,id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
 		assertEquals(BatteryState.IDLE,record.previousState());
 	}
 	@Test
 	void shouldStoreNewState() {
 		UUID id = UUID.randomUUID();
 		Instant time = Instant.now();
-		TransitionRecord record= new TransitionRecord(id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
+		TransitionRecord record= new TransitionRecord(0L,id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
 		assertEquals(BatteryState.CHARGING,record.newState());
 	}
 	@Test
 	void shouldStoreReason() {
 		UUID id = UUID.randomUUID();
 		Instant time = Instant.now();
-		TransitionRecord record= new TransitionRecord(id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
+		TransitionRecord record= new TransitionRecord(0L,id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
 		assertEquals("Charging started",record.reason());
 	}
 	
@@ -65,7 +65,7 @@ class TransitionRecordTest {
 	void shouldStoreProcessedAt() {
 		UUID id = UUID.randomUUID();
 		Instant time = Instant.now();
-		TransitionRecord record= new TransitionRecord(id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
+		TransitionRecord record= new TransitionRecord(0L,id,"event-101","battery-101","region-01",BatteryState.IDLE,BatteryState.CHARGING,"Charging started",time);
 		assertEquals(time,record.processedAt());
 	}
 }
