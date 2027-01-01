@@ -1,0 +1,158 @@
+{
+  "backend": "3cefff8",
+  "dashboard": "16e0b7a",
+  "utc": "2026-12-31T07:08:03.562663+00:00",
+  "browser": "Chrome/159.0.8154.113",
+  "replay": {
+    "parsed": 20,
+    "matchedDeviceIds": [
+      "replay-0bd119cead504fd7bfc4a0c2e2d4a3d9-d0",
+      "replay-0bd119cead504fd7bfc4a0c2e2d4a3d9-d1",
+      "replay-0bd119cead504fd7bfc4a0c2e2d4a3d9-d2"
+    ],
+    "batteryId": "replay-0bd119cead504fd7bfc4a0c2e2d4a3d9-d1"
+  },
+  "initialCard": "IDLE",
+  "inconsistentReadingReset": {
+    "http": 409,
+    "newState": "FAULT",
+    "reason": "RESET rejected: inconsistent battery telemetry",
+    "requestedPowerKw": null
+  },
+  "faultCard": "FAULT",
+  "alertForDevice": "⚠️\nBattery Fault\n\nreplay-0bd119cead504fd7bfc4a0c2e2d4a3d9-d1 — Battery is in FAULT state.\n\nACTIVE",
+  "healthyTelemetryBeforeReset": "FAULT",
+  "healthyReset": {
+    "http": 200,
+    "newState": "IDLE",
+    "reason": "RESET accepted: all safety checks passed",
+    "requestedPowerKw": 0.0
+  },
+  "recoveredCard": "IDLE",
+  "browserRecentTransitions": [
+    [
+      "12:38:18 PM",
+      "replay-0bd119cead504fd7bfc4a0c2e2d4a3d9-d1",
+      "Battery State Changed",
+      "FAULT → IDLE",
+      "Success"
+    ],
+    [
+      "12:38:13 PM",
+      "replay-0bd119cead504fd7bfc4a0c2e2d4a3d9-d1",
+      "Battery State Changed",
+      "IDLE → FAULT",
+      "Warning"
+    ]
+  ],
+  "analytics": {
+    "Parsed Events": "22",
+    "Rejected Events": "0",
+    "Malformed JSON": "0",
+    "Validation Failed": "0",
+    "Oversized Messages": "0",
+    "Invalid UTF-8": "0",
+    "Stale Events": "0"
+  },
+  "pollingInterrupted": "Backend Disconnected",
+  "pollingRestored": "Backend Connected",
+  "successfulSnapshotRequests": 5,
+  "latestReadingFieldsMissing": {
+    "CONSUMER": [
+      "lastSequence",
+      "lastObservedAt",
+      "demandKw"
+    ],
+    "SOLAR": [
+      "lastSequence",
+      "lastObservedAt",
+      "generationKw"
+    ],
+    "BATTERY": [
+      "lastSequence",
+      "lastObservedAt",
+      "batterySocPct",
+      "batteryPowerKw"
+    ]
+  },
+  "coordinateCount": 0,
+  "regions": [],
+  "transfers": [],
+  "surplusExitProbe": [
+    "4% CHARGING",
+    "5% CHARGING",
+    "6% CHARGING"
+  ],
+  "independentContractReplay": {
+    "backend": "3cefff8",
+    "snapshot": {
+      "snapshotVersion": 20,
+      "generatedAt": "2026-12-31T07:09:35.841505800Z",
+      "nodes": [
+        {
+          "deviceId": "replay-f86411f73b7441c493fc2e05878d4907-d2",
+          "deviceType": "CONSUMER",
+          "regionId": "zone-a",
+          "connectionStatus": "ONLINE"
+        },
+        {
+          "deviceId": "replay-f86411f73b7441c493fc2e05878d4907-d0",
+          "deviceType": "SOLAR",
+          "regionId": "zone-a",
+          "connectionStatus": "ONLINE"
+        },
+        {
+          "deviceId": "replay-f86411f73b7441c493fc2e05878d4907-d1",
+          "deviceType": "BATTERY",
+          "regionId": "zone-a",
+          "connectionStatus": "ONLINE",
+          "batteryState": "IDLE"
+        }
+      ],
+      "regions": [],
+      "transfers": [],
+      "metrics": {
+        "parsed": 20,
+        "rejected": 0,
+        "oversized": 0,
+        "invalidUtf8": 0,
+        "stale": 0,
+        "malformedJson": 0,
+        "validationFailed": 0
+      }
+    },
+    "comparison": [
+      "MISMATCH replay-f86411f73b7441c493fc2e05878d4907-d0: lastSequence: expected 7, got <missing>; lastObservedAt: expected 2026-12-31T07:09:35.816Z, got <missing>; generationKw: expected 0.5, got <missing>",
+      "MISMATCH replay-f86411f73b7441c493fc2e05878d4907-d1: lastSequence: expected 7, got <missing>; lastObservedAt: expected 2026-12-31T07:09:35.827Z, got <missing>; batterySocPct: expected 55.5, got <missing>; batteryPowerKw: expected 2.0, got <missing>",
+      "MISMATCH replay-f86411f73b7441c493fc2e05878d4907-d2: lastSequence: expected 6, got <missing>; lastObservedAt: expected 2026-12-31T07:09:35.805Z, got <missing>; demandKw: expected 3.0, got <missing>",
+      "Offline comparison: 0/3 devices match the latest of 20 replay events."
+    ],
+    "expectedZoneA": {
+      "generationKw": 0.5,
+      "demandKw": 3.0,
+      "batteryPowerKw": 2.0,
+      "netImportKw": 0.5,
+      "preStorageDeficitKw": 2.5
+    },
+    "auditQuery": {
+      "deviceId": "replay-f86411f73b7441c493fc2e05878d4907-d1",
+      "endpoint": "GET /api/transitions",
+      "http": 404
+    }
+  },
+  "surplusExitSetup": {
+    "socPct": 55.0,
+    "gridLoadPct": 0,
+    "initialState": "CHARGING",
+    "secondsInState": 6,
+    "fault": false,
+    "fresh": true,
+    "consistent": true,
+    "batteryPowerKw": -2.0,
+    "expectedStatesAt4_5_6Pct": [
+      "IDLE",
+      "IDLE",
+      "CHARGING"
+    ]
+  }
+}

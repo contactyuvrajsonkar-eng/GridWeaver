@@ -1,6 +1,6 @@
 # Yuvraj - Week 1 status
 
-Branch: `YUVRAJ`. Updated 29 December 2026. The simulator, contracts and replay
+Branch: `YUVRAJ`. Updated 31 December 2026. The simulator, contracts and replay
 instructions were first published in `da93c17`. The Week 1 checklist, test
 reports, load-test tools and integration-test scripts have also been pushed.
 
@@ -31,7 +31,7 @@ reports, load-test tools and integration-test scripts have also been pushed.
   **HTTP 200** and a demo JSON snapshot from `http://127.0.0.1:18080/api/snapshot`.
 - [ ] **Pending — Latest readings in the live snapshot.** All 3 replay device IDs
   matched. The offline comparison could verify the latest readings for 0/3 devices
-  because every node lacked `lastSequence` and `lastObservedAt`. The solar node
+  against backend `3cefff8` because every node lacked `lastSequence` and `lastObservedAt`. The solar node
   also lacked `generationKw`, the battery node lacked `batterySocPct` and
   `batteryPowerKw`, and the consumer node lacked `demandKw`. Repeat the replay
   and compare a fresh snapshot once the backend exposes these fields.
@@ -40,7 +40,16 @@ reports, load-test tools and integration-test scripts have also been pushed.
 - [ ] Event-ID deduplication **failed** on backend `7214abf`. For the same
   battery, sequence `2` reused the event ID already accepted at sequence `1`.
   The backend accepted the second update (`parsed +1`, `rejected +0`, `stale +0`).
-  Retest after the backend adds an event-ID check.
+- [ ] **FAIL — Event-ID deduplication retest on `3cefff8`.** The same battery
+  reused the event ID from sequence `1` at sequence `2` with a fresh timestamp.
+  At that point, `parsed` stayed at 1 and `rejected` rose from 0 to 1,
+  but `snapshotVersion` rose from 1 to 2 with no other traffic.
+  The next event for the same battery used sequence `2` with a fresh event ID
+  and timestamp. The backend rejected it as stale (`parsed +0`, `rejected +1`,
+  `stale +1`, `snapshotVersion +0`). The rejected duplicate had advanced the
+  stored sequence from `1` to `2`, blocking this valid event. After the fix,
+  verify that rejecting the duplicate leaves the stored sequence and snapshot
+  version unchanged and that the fresh-ID event at sequence `2` is accepted.
 - [x] Verified lower-sequence rejection on Harsh's backend (`7214abf`).
   After battery sequence `7`, two events for the same device used sequence `6`,
   distinct fresh event IDs and current UTC timestamps. The `stale` counter rose
@@ -53,6 +62,11 @@ reports, load-test tools and integration-test scripts have also been pushed.
   `replay-422b604e40134012a73acf45fc134cff-d1` in `zone-a` with state `UNKNOWN`.
   Recheck when the live snapshot reports `batteryState` as `CHARGING` and confirm
   the card displays `CHARGING` for that same device.
+- [x] **PASS — Live fault and recovery in Usha's updated dashboard.** On
+  frontend `16e0b7a` and backend `3cefff8`, the same replay battery showed
+  `IDLE → FAULT → IDLE` in the card and both transitions appeared in Recent Logs.
+  The dashboard also displayed its fault alert and recovered after snapshot
+  polling was interrupted. [Browser and API observations](../output/integration/usha-16e0b7a-harsh-3cefff8-browser.json).
 - [x] **PASS — Live snapshot in Varun's Live Map.** The browser received HTTP 200
   from `/api/snapshot` through port `5174` on frontend `18b682a` and backend
   `7214abf`. The response showed `metrics.parsed = 20` and matched all three

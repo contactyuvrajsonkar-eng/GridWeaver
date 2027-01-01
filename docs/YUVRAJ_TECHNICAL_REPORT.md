@@ -215,6 +215,25 @@ test's replay. The dashboard battery card showed `UNKNOWN`. The map plotted
 0 of 3 devices because all three lacked coordinates. Live `CHARGING` and
 marker positions remain pending. See the [Week 1 checklist](WEEK1_YUVRAJ.md).
 
+## Week 2 integration review on 31 December 2026
+
+Usha's dashboard at `16e0b7a` built successfully. A Chrome test against
+Harsh's backend at `3cefff8` replayed 20 events over TCP and matched all three
+device IDs in the snapshot. Two further readings exercised the battery card,
+alerts, analytics and Recent Logs.
+
+| Check | Observed result |
+| --- | --- |
+| Battery recovery | At 100% SOC and −5 kW the battery entered FAULT, the card displayed FAULT, and Alerts identified the device. RESET returned 409. A fresh 0 kW reading left it in FAULT until RESET returned 200 and the card displayed IDLE. |
+| Recent Logs and Analytics | The browser showed IDLE → FAULT and FAULT → IDLE for that battery. Analytics and the snapshot both counted 22 parsed telemetry events and 0 ingestion rejections. |
+| Snapshot polling recovery | Blocking snapshot requests in the browser produced “Backend Disconnected”. Allowing them again restored “Backend Connected” on the open page. WebSocket delta recovery remains pending. |
+| Charge exit at low surplus | With defaults, 55% SOC, fresh consistent telemetry and six seconds in CHARGING, the state machine returned CHARGING at 4%, 5% and 6% surplus. The agreed exit rule requires IDLE at 4% and 5%. Retest both after the backend fix. |
+| Regional and node readings | A second 20-event replay again matched the three device IDs. The offline comparison matched 0/3 latest readings. The snapshot supplied no device coordinates or regions. For zone-a the replay implies 0.5 kW generation, 3.0 kW demand, 2.0 kW battery discharge and 0.5 kW net import. Grid-load percentage still requires the region's configured import capacity. |
+
+[Run results and snapshot comparison](../output/integration/usha-16e0b7a-harsh-3cefff8-browser.json) ·
+[Recent Transitions screenshot](../output/integration/usha-16e0b7a-harsh-3cefff8-transitions.png) ·
+[RESET and audit checks](RESET_TEST_CASES.md)
+
 ## Remaining joint work
 
 Integrate Harsh's virtual-thread ingestion/state/Kafka/database/API path and the
