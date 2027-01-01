@@ -1,0 +1,1 @@
+{"snapshotVersion":1,"generatedAt":"2027-01-01T12:42:58.584014100Z","nodes":[{"deviceId":"dedup-358dec9f77fe4cbf8999215b7cdff5a0","deviceType":"BATTERY","regionId":"zone-a","connectionStatus":"ONLINE","batteryState":"IDLE"}],"regions":[],"transfers":[],"metrics":{"parsed":1,"rejected":1,"oversized":0,"invalidUtf8":0,"stale":0,"malformedJson":0,"validationFailed":0}}
