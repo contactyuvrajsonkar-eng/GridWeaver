@@ -37,19 +37,25 @@ reports, load-test tools and integration-test scripts have also been pushed.
   and compare a fresh snapshot once the backend exposes these fields.
 - [x] Exact battery replay on backend `7214abf`: resending the same event ID and
   sequence `7` increased the `stale` counter by 1.
-- [ ] Event-ID deduplication **failed** on backend `7214abf`. For the same
+- **Earlier event-ID test on `7214abf` — FAIL.** For the same
   battery, sequence `2` reused the event ID already accepted at sequence `1`.
   The backend accepted the second update (`parsed +1`, `rejected +0`, `stale +0`).
-- [ ] **FAIL — Event-ID deduplication retest on `3cefff8`.** The same battery
+- **Event-ID retest on `3cefff8` — FAIL.** The same battery
   reused the event ID from sequence `1` at sequence `2` with a fresh timestamp.
   At that point, `parsed` stayed at 1 and `rejected` rose from 0 to 1,
   but `snapshotVersion` rose from 1 to 2 with no other traffic.
   The next event for the same battery used sequence `2` with a fresh event ID
   and timestamp. The backend rejected it as stale (`parsed +0`, `rejected +1`,
   `stale +1`, `snapshotVersion +0`). The rejected duplicate had advanced the
-  stored sequence from `1` to `2`, blocking this valid event. After the fix,
-  verify that rejecting the duplicate leaves the stored sequence and snapshot
-  version unchanged and that the fresh-ID event at sequence `2` is accepted.
+  stored sequence from `1` to `2`, blocking this valid event.
+- [x] **PASS — Event-ID deduplication retest on `54a9d58`.** The backend accepted
+  battery sequence `1`. Sending sequence `2` for the same battery with the same
+  event ID and a fresh timestamp increased `rejected` from `0` to `1`.
+  `parsed` stayed at `1`, `stale` at `0`, and `snapshotVersion` at `1`.
+  Sending sequence `2` again with a fresh event ID and timestamp increased
+  `parsed` and `snapshotVersion` from `1` to `2`. `rejected` stayed at `1`
+  and `stale` at `0`. This confirms the rejected duplicate left sequence `2`
+  available for the valid event.
 - [x] Verified lower-sequence rejection on Harsh's backend (`7214abf`).
   After battery sequence `7`, two events for the same device used sequence `6`,
   distinct fresh event IDs and current UTC timestamps. The `stale` counter rose
