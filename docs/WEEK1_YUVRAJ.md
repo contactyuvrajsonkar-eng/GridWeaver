@@ -56,6 +56,9 @@ reports, load-test tools and integration-test scripts have also been pushed.
   `parsed` and `snapshotVersion` from `1` to `2`. `rejected` stayed at `1`
   and `stale` at `0`. This confirms the rejected duplicate left sequence `2`
   available for the valid event.
+  - [Sequence 1 accepted (baseline)](../output/integration/dedup-54a9d58/before-seq2.json)
+  - [Sequence 2 with reused event ID rejected (snapshot version stayed at 1)](../output/integration/dedup-54a9d58/after-reused-id-seq2.json)
+  - [Sequence 2 with fresh event ID accepted (snapshot version advanced to 2)](../output/integration/dedup-54a9d58/after-fresh-id-seq2.json)
 - [x] Verified lower-sequence rejection on Harsh's backend (`7214abf`).
   After battery sequence `7`, two events for the same device used sequence `6`,
   distinct fresh event IDs and current UTC timestamps. The `stale` counter rose
