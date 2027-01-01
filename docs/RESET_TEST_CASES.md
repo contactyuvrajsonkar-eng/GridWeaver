@@ -14,14 +14,15 @@ left it in `FAULT` until an explicit RESET returned HTTP 200, `IDLE` and a
 [Live test evidence](../output/integration/usha-16e0b7a-harsh-3cefff8-browser.json) ·
 [MockMvc test result](../output/integration/battery-reset-mockmvc-3cefff8.txt)
 
-## Audit history — Pending
+## RESET audit history
 
-The proposed `GET /api/transitions?deviceId=...` returned HTTP 404 on
-`3cefff8`. Usha's Recent Logs rows are created in the browser by comparing
-polled snapshots. A backend transition record is still needed for both counts.
+On backend `54a9d58`, both `BatteryControllerTest` cases passed. Each used
+`battery-01` with a fresh in-memory transition log.
+[Maven audit test report](../output/integration/battery-reset-audit-54a9d58.txt)
 
-- [ ] Verify that the rejected RESET recorded zero `FAULT → IDLE` transitions for this device.
-- [ ] Verify that the successful RESET recorded exactly one `FAULT → IDLE` transition for this device.
+- [x] **Rejected RESET — PASS.** With an active fault, RESET returned HTTP 409. The battery stayed in `FAULT` and the log contained zero entries.
+- [x] **Successful RESET — PASS.** After the fault cause was cleared, RESET returned HTTP 200. The log contained exactly one entry, with previous state `FAULT` and new state `IDLE`.
+- [ ] **Live `GET /api/transitions` — Pending.** For the same device, verify via HTTP that a rejected RESET adds zero `FAULT → IDLE` entries and a successful RESET adds exactly one. The earlier request on `3cefff8` returned HTTP 404.
 
 ## Battery state-machine unit test results
 
