@@ -1,0 +1,4 @@
+Picked up JAVA_TOOL_OPTIONS: -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8
+surplusPct=4 expected=IDLE actual=IDLE PASS
+surplusPct=5 expected=IDLE actual=IDLE PASS
+surplusPct=6 expected=CHARGING actual=CHARGING PASS
