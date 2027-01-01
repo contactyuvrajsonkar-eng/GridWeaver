@@ -1,6 +1,7 @@
 package com.gridweaver.backend.ingestion;
 
 import org.slf4j.Logger;
+import com.gridweaver.backend.region.RegionalMetricsService;
 import org.slf4j.LoggerFactory;
 import java.util.UUID;
 import com.gridweaver.backend.ingestion.DuplicateEventIdCache;
@@ -33,9 +34,10 @@ public class LineProcessor {
 	private final BatteryStateMachine machine;
 	private final long freshnessSeconds;
 	private final DuplicateEventIdCache duplicateCache;
+	private final RegionalMetricsService regionalMetricsService;
 
 	public LineProcessor(ObjectMapper mapper, TelemetryValidator validator, IngestionMetrics metrics,
-			DeviceStateStore store, BatteryStateMachine machine,
+			DeviceStateStore store, BatteryStateMachine machine,RegionalMetricsService regionalMetricsService,
 			@Value("${gridweaver.battery.freshness-seconds}") long freshnessSeconds,
 			DuplicateEventIdCache duplicateCache) {
 		this.mapper = mapper;
@@ -45,6 +47,7 @@ public class LineProcessor {
 		this.machine = machine;
 		this.freshnessSeconds = freshnessSeconds;
 		this.duplicateCache = duplicateCache;
+		this.regionalMetricsService = regionalMetricsService;
 
 	}
 
@@ -79,9 +82,15 @@ public class LineProcessor {
 					Instant observedAt = Instant.parse(event.observedAt());
 					long telemetryAgeSeconds = Duration.between(observedAt, Instant.now()).getSeconds();
 					boolean telemetryFresh = telemetryAgeSeconds >= 0 && telemetryAgeSeconds <= freshnessSeconds;
+					var regionalMetrics = regionalMetricsService.calculate().get(event.regionId());
+					Integer gridLoadPct = regionalMetrics == null || regionalMetrics.gridLoadPct() == null
+					        ? null : (int) Math.round(regionalMetrics.gridLoadPct());
+
+					Integer surplusPct = regionalMetrics == null || regionalMetrics.surplusPct() == null
+					        ? null : (int) Math.round(regionalMetrics.surplusPct());
 					BatteryInput input = new BatteryInput(event.batterySocPct(), Boolean.TRUE.equals(event.fault()),
-							null, null, secondsInState, telemetryFresh, store.isConsistent(event.deviceId()), false,
-							null, event.batteryPowerKw());
+							gridLoadPct, surplusPct, secondsInState, telemetryFresh,
+							store.isConsistent(event.deviceId()), false, null, event.batteryPowerKw());
 					var result = machine.evaluate(currentState, input);
 					if (currentState != BatteryState.FAULT && result.newState() == BatteryState.FAULT) {
 

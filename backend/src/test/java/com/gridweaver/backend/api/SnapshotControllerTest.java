@@ -1,4 +1,5 @@
 package com.gridweaver.backend.api;
+import com.gridweaver.backend.region.RegionalMetricsService;
 import com.gridweaver.backend.battery.TransitionLog;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -16,7 +17,8 @@ class SnapshotControllerTest {
 		DeviceStateStore store = new DeviceStateStore(new TransitionLog(1000));
 		IngestionMetrics metrics = new IngestionMetrics();
 
-		SnapshotController controller = new SnapshotController(store, metrics);
+		SnapshotController controller = new SnapshotController(store, metrics,
+				new RegionalMetricsService(store, 100.0, 100.0));
 
 		TelemetryEvent first = createEvent("battery-01", 1);
 		TelemetryEvent second = createEvent("battery-01", 2);

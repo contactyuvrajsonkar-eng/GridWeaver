@@ -1,5 +1,5 @@
 package com.gridweaver.backend.ingestion;
-
+import com.gridweaver.backend.region.RegionalMetricsService;
 import com.gridweaver.backend.battery.TransitionLog;
 import com.gridweaver.backend.battery.BatteryState;
 import com.gridweaver.backend.battery.FaultCause;
@@ -21,8 +21,9 @@ class LineProcessorTest {
 	DeviceStateStore store = new DeviceStateStore(new TransitionLog(1000));
 	IngestionMetrics metrics = new IngestionMetrics();
 
-	LineProcessor processor = new LineProcessor(mapper, validator, metrics, store, new BatteryStateMachine(), 5,
-			new DuplicateEventIdCache());
+	
+	LineProcessor processor = new LineProcessor(mapper, validator, metrics, store, new BatteryStateMachine(),
+			new RegionalMetricsService(store, 100.0, 100.0), 5, new DuplicateEventIdCache());
 
 	@Test
 	void shouldCountRejectionsCorrectly() {
