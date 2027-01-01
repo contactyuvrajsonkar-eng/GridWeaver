@@ -1,28 +1,17 @@
-\# Zone-a regional readings from the 20-event replay
-
-
+# Zone-a regional readings from the 20-event replay
 
 Replay run `replay-436a03b9451548bc8e53ea8b838ee39a`. Each device contributed only its highest-sequence event.
 
-
-
 | Field | Expected value for zone-a |
-
 | --- | --- |
-
 | generationKw | 0.5 kW |
-
 | demandKw | 3.0 kW |
-
 | batteryPowerKw | +2.0 kW (discharging) |
-
+| ratedImportCapacityKw | 100 kW (agreed simulation capacity) |
+| gridLoadPct | 2.5% |
+| surplusPct | 0% |
 | netImportKw | 0.5 kW (3.0 − 0.5 − 2.0) |
 
+Before battery discharge, demand exceeds generation by 2.5 kW. This uses 2.5% of the 100 kW simulation capacity and leaves zero surplus. The battery supplies 2.0 kW of that demand, leaving 0.5 kW to import. For missing or zero capacity, expect `gridLoadPct: null` and `metricStatus: NO_CAPACITY`.
 
-
-\*\*Grid load — Pending capacity confirmation.\*\* Demand before battery discharge exceeds generation by 2.5 kW. Once the configured capacity is known, calculate `gridLoadPct = 100 × 2.5 / ratedImportCapacityKw`. For missing or zero capacity, expect `gridLoadPct: null` and `metricStatus: NO\_CAPACITY`.
-
-
-
-\*\*Backend comparison — Pending.\*\* These values were verified from the replay. Compare them with the `zone-a` entry in `/api/snapshot` once the backend returns regional data.
-
+**Live backend comparison — Pending.** Compare the expected values above with the `zone-a` entry in `/api/snapshot` once the backend returns regional data for this replay.
