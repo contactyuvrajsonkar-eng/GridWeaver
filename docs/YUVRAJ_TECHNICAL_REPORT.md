@@ -228,6 +228,7 @@ alerts, analytics and Recent Logs.
 | Recent Logs and Analytics | The browser showed IDLE → FAULT and FAULT → IDLE for that battery. Analytics and the snapshot both counted 22 parsed telemetry events and 0 ingestion rejections. |
 | Snapshot polling recovery | Blocking snapshot requests in the browser produced “Backend Disconnected”. Allowing them again restored “Backend Connected” on the open page. WebSocket delta recovery remains pending. |
 | Charge exit at low surplus | With defaults, 55% SOC, fresh consistent telemetry and six seconds in CHARGING, the state machine returned CHARGING at 4%, 5% and 6% surplus. The agreed exit rule requires IDLE at 4% and 5%. Retest both after the backend fix. |
+| Charge exit at low surplus — retest on `54a9d58` | **PASS (3/3).** Each JShell case started in `CHARGING` at 55% SOC with six seconds in that state, satisfying the five-second minimum. At 4% and 5% surplus, the battery transitioned to `IDLE`. At 6%, it stayed in `CHARGING`. |
 | Regional and node readings | A second 20-event replay again matched the three device IDs. The offline comparison matched 0/3 latest readings. The snapshot supplied no device coordinates or regions. For zone-a the replay implies 0.5 kW generation, 3.0 kW demand, 2.0 kW battery discharge and 0.5 kW net import. Grid-load percentage still requires the region's configured import capacity. |
 
 [Run results and snapshot comparison](../output/integration/usha-16e0b7a-harsh-3cefff8-browser.json) ·
