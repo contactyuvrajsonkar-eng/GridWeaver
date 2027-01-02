@@ -67,10 +67,10 @@ reports, load-test tools and integration-test scripts have also been pushed.
   connected to backend `7214abf` on port `18081`, the browser received HTTP 200
   from `/api/snapshot`. The response showed `metrics.parsed = 20` and all three
   replay device IDs, with no extras. The dashboard showed 3 connected devices.
-- [ ] **Pending — Live battery CHARGING check.** The Battery Status card showed
-  `replay-422b604e40134012a73acf45fc134cff-d1` in `zone-a` with state `UNKNOWN`.
-  Recheck when the live snapshot reports `batteryState` as `CHARGING` and confirm
-  the card displays `CHARGING` for that same device.
+- [x] **PASS — Live battery CHARGING check.** On backend `166383b`, `zone-a` reached
+  10% surplus with 13 kW generation and 3 kW demand. After battery sequence `8`,
+  both `GET /api/snapshot` and Usha's Battery Status card showed `CHARGING` for
+  `replay-15125a1acfbf4c2e87b953272bb255b6-d1`.
 - [x] **PASS — Live fault and recovery in Usha's updated dashboard.** On
   frontend `16e0b7a` and backend `3cefff8`, the same replay battery showed
   `IDLE → FAULT → IDLE` in the card and both transitions appeared in Recent Logs.
