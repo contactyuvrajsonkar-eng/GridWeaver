@@ -240,6 +240,11 @@ The Solar Generation card showed 13 kW and the Energy Demand card showed 3 kW.
 Both matched the `zone-a` entry in `GET /api/metrics` (`generationKw = 13.0`, `demandKw = 3.0`).
 [Dashboard screenshot](../output/integration/usha-dashboard-battery-charging-166383b.png) · [Saved metrics JSON](../output/integration/usha-dashboard-metrics-166383b-11224-8448.json)
 
+**Connected Devices browser check — PASS on Usha's frontend `72db1f6`.**
+The test fixture served at `/api/snapshot` contained three nodes: the solar and
+battery devices were `ONLINE`, and the consumer was `OFFLINE`. The Connected
+Devices card displayed **2 Devices**, matching the two online nodes.
+
 ## Remaining joint work
 
 Integrate Harsh's virtual-thread ingestion/state/Kafka/database/API path and the
