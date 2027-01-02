@@ -38,6 +38,17 @@ function Dashboard() {
       ) / batteryDevices.length
     : null
 
+  const validGridLoads = regions
+    .map((region) => region.gridLoadPct)
+    .filter((value): value is number => 
+      typeof value === 'number' && Number.isFinite(value)
+    )
+
+  const averageGridLoad = validGridLoads.length
+    ? validGridLoads.reduce((total, value) => total + value, 0) /
+      validGridLoads.length
+    : null
+
   const isConnected = !loading && !error && snapshot !== null
 
   return (
@@ -87,6 +98,14 @@ function Dashboard() {
           unit="%"
           icon="🔋"
           description="Average battery charge level"
+        />
+
+        <MetricCard
+          title="Grid Load"
+          value={averageGridLoad === null ? 'N/A' : averageGridLoad.toFixed(1)}
+          unit={averageGridLoad === null ? '' : '%'}
+          icon="📊"
+          description="Average grid load across regions"
         />
       </div>
 

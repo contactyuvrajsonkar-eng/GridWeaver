@@ -33,6 +33,15 @@ function getDeviceName(device: GridDevice) {
   return `${device.deviceType} (${device.deviceId})`
 }
 
+function hasValidCoordinates(device: GridDevice) {
+  return (
+    typeof device.latitude === 'number' &&
+    Number.isFinite(device.latitude) &&
+    typeof device.longitude === 'number' &&
+    Number.isFinite(device.longitude)
+  )
+}
+
 function GridMap() {
   const { snapshot, loading, error } = useGrid()
 
@@ -42,20 +51,19 @@ function GridMap() {
   const devices = snapshot?.nodes ?? []
   const regions = snapshot?.regions ?? []
 
-  // Only devices with valid backend coordinates are placed on the map.
+  // Only devices with valid coordinates are displayed on the map.
   const positionedDevices = devices
-    .filter(
-      (device) =>
-        typeof device.latitude === 'number' &&
-        Number.isFinite(device.latitude) &&
-        typeof device.longitude === 'number' &&
-        Number.isFinite(device.longitude)
-    )
+    .filter(hasValidCoordinates)
     .map((device) => ({
       device,
       latitude: device.latitude as number,
       longitude: device.longitude as number,
     }))
+
+  // Devices without valid coordinates.
+  const unpositionedDevices = devices.filter(
+    (device) => !hasValidCoordinates(device)
+  )
 
   const mapCenter: [number, number] =
     positionedDevices.length > 0
@@ -78,14 +86,15 @@ function GridMap() {
           <p>Unable to load map data: {error}</p>
         ) : (
           <MapContainer
-  key={
-    positionedDevices
-      .map(({ device, latitude, longitude }) =>
-        `${device.deviceId}:${latitude}:${longitude}`
-      )
-      .join('|') || 'empty'
-  }
-  center={mapCenter}
+            key={
+              positionedDevices
+                .map(
+                  ({ device, latitude, longitude }) =>
+                    `${device.deviceId}:${latitude}:${longitude}`
+                )
+                .join('|') || 'empty'
+            }
+            center={mapCenter}
             zoom={12}
             scrollWheelZoom={true}
             preferCanvas={true}
@@ -129,6 +138,7 @@ function GridMap() {
                       Region: {device.regionId}
                       <br />
                       Connection: {device.connectionStatus}
+
                       {device.batteryState && (
                         <>
                           <br />
@@ -171,9 +181,30 @@ function GridMap() {
           <p>
             Devices plotted: {positionedDevices.length} / {devices.length}
           </p>
+
           <p>
-            Devices without coordinates: {devices.length - positionedDevices.length}
+            Devices without coordinates: {unpositionedDevices.length}
           </p>
+
+          {unpositionedDevices.length > 0 && (
+            <div>
+              <h4>Devices without location</h4>
+
+              {unpositionedDevices.map((device) => (
+                <button
+                  key={device.deviceId}
+                  onClick={() => setSelectedDevice(device)}
+                  style={{
+                    display: 'block',
+                    margin: '8px 0',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {device.deviceId}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="map-legend">
@@ -189,7 +220,11 @@ function GridMap() {
                   <br />
                   Demand: {region.demandKw} kW
                   <br />
-                  Grid Load: {region.gridLoadPct}%
+                  Grid Load:{' '}
+                  {region.gridLoadPct === null ||
+                  region.gridLoadPct === undefined
+                    ? 'N/A'
+                    : `${region.gridLoadPct}%`}
                 </div>
               </div>
             ))
@@ -256,15 +291,23 @@ function GridMap() {
                 </p>
               )}
 
-              <p>
-                <strong>Latitude:</strong>{' '}
-                {selectedDevice.latitude ?? 'Not available'}
-              </p>
+              {hasValidCoordinates(selectedDevice) ? (
+                <>
+                  <p>
+                    <strong>Latitude:</strong>{' '}
+                    {selectedDevice.latitude}
+                  </p>
 
-              <p>
-                <strong>Longitude:</strong>{' '}
-                {selectedDevice.longitude ?? 'Not available'}
-              </p>
+                  <p>
+                    <strong>Longitude:</strong>{' '}
+                    {selectedDevice.longitude}
+                  </p>
+                </>
+              ) : (
+                <p>
+                  <strong>Location:</strong> Location unavailable
+                </p>
+              )}
 
               <button
                 className="clear-selection"
@@ -274,7 +317,7 @@ function GridMap() {
               </button>
             </>
           ) : (
-            <p>Select a device marker to view its details.</p>
+            <p>Select a device marker or a device without location to view its details.</p>
           )}
         </div>
       </div>

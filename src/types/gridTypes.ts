@@ -27,7 +27,8 @@ export interface GridRegion {
   regionId: string
   generationKw: number
   demandKw: number
-  gridLoadPct: number
+  gridLoadPct: number | null
+  metricStatus?: string | null
 }
 
 export interface GridTransfer {
