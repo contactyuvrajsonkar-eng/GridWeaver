@@ -85,6 +85,8 @@ reports, load-test tools and integration-test scripts have also been pushed.
   from `/api/snapshot` through port `5174` on frontend `18b682a` and backend
   `7214abf`. The response showed `metrics.parsed = 20` and matched all three
   device IDs from the replay.
+- [x] **PASS — Missing coordinates on Varun's Live Map (`dfd43ba`).** Yuvraj
+  observed “Location unavailable” and 0 of 3 replay devices plotted in the browser.
 - [ ] **Pending — Map marker positions.** All three replay devices lacked coordinates.
   The map showed `Devices plotted: 0 / 3` and `Devices without coordinates: 3`.
   When the snapshot includes `latitude` and `longitude`, check each marker
