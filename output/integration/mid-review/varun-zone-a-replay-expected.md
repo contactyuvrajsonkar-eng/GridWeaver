@@ -16,4 +16,4 @@ Before battery discharge, demand exceeds generation by 2.5 kW. This uses 2.5% of
 
 **Live regional metrics — PASS (7/7).** After the 20-event replay on backend `166383b`, `GET /api/metrics` returned one `zone-a` entry. Generation was 0.5 kW, demand was 3.0 kW, demand before battery discharge was 2.5 kW, and net import was 0.5 kW. Grid load was 2.5%, surplus was 0%, and `metricStatus` was `OK`. [Saved API response](../zone-a-metrics-166383b-12990-30155.json)
 
-**Regional snapshot — Pending.** Verify the `zone-a` entry separately in `GET /api/snapshot`.
+**Regional snapshot — Partial match (3/7).** On backend `166383b`, the `zone-a` entry in `GET /api/snapshot` matched the verified metrics for `generationKw` (0.5 kW), `demandKw` (3.0 kW), and `gridLoadPct` (2.5%). The entry omitted `netDemandBeforeBatteryKw`, `netImportKw`, `surplusPct`, and `metricStatus`. [Saved snapshot response](../zone-a-snapshot-166383b-9045-25044.json)
