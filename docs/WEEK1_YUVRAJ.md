@@ -71,6 +71,7 @@ reports, load-test tools and integration-test scripts have also been pushed.
   10% surplus with 13 kW generation and 3 kW demand. After battery sequence `8`,
   both `GET /api/snapshot` and Usha's Battery Status card showed `CHARGING` for
   `replay-15125a1acfbf4c2e87b953272bb255b6-d1`.
+  [Screenshot of Usha's Battery Status card showing CHARGING](../output/integration/usha-dashboard-battery-charging-166383b.png)
 - [x] **PASS — Live fault and recovery in Usha's updated dashboard.** On
   frontend `16e0b7a` and backend `3cefff8`, the same replay battery showed
   `IDLE → FAULT → IDLE` in the card and both transitions appeared in Recent Logs.
