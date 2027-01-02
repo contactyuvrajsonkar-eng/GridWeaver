@@ -869,3 +869,140 @@ button:focus-visible {
   gap: 20px;
 }
 
+/* ========================================
+   GRIDWEAVER - RESPONSIVE UI IMPROVEMENTS
+======================================== */
+
+/* Better dashboard spacing */
+.page-content {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.metrics-grid {
+  align-items: stretch;
+}
+
+.metric-card {
+  min-width: 0;
+}
+
+.metric-description {
+  line-height: 1.5;
+}
+
+/* Better chart layout */
+.energy-chart-card,
+.transition-log-card,
+.connection-status-card {
+  width: 100%;
+}
+
+/* Better navigation interaction */
+.nav-link:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 3px;
+}
+
+/* Tablet screens */
+@media (max-width: 900px) {
+  .sidebar {
+    width: 210px;
+    padding: 22px 14px;
+  }
+
+  .topbar {
+    padding: 20px 24px;
+  }
+
+  .page-content {
+    padding: 24px;
+  }
+
+  .metrics-grid {
+    gap: 16px;
+  }
+
+  .metric-card {
+    padding: 22px;
+  }
+}
+
+/* Mobile screens */
+@media (max-width: 700px) {
+  .sidebar {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .brand {
+    margin-bottom: 18px;
+  }
+
+  .nav-section {
+    min-width: 0;
+  }
+
+  .nav-section > div {
+    overflow-x: auto;
+  }
+
+  .nav-link {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .topbar-right {
+    margin-left: auto;
+  }
+
+  .page-content {
+    padding: 16px;
+  }
+
+  .welcome-section {
+    margin-bottom: 20px;
+  }
+
+  .battery-states-section {
+    margin-top: 30px;
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 550px) {
+  .metric-card {
+    min-height: 180px;
+    padding: 20px;
+  }
+
+  .metric-card-top {
+    margin-bottom: 22px;
+  }
+
+  .chart-header {
+    flex-wrap: wrap;
+  }
+
+  .alert-item {
+    flex-wrap: wrap;
+  }
+
+  .alert-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .alert-time {
+    margin-left: auto;
+  }
+}
+
+

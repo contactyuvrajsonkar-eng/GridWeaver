@@ -18,7 +18,10 @@ function Dashboard() {
       0
     ) ?? 0
 
-  const connectedDevices = snapshot?.nodes.length ?? 0
+  const connectedDevices =
+    snapshot?.nodes.filter(
+      (node) => node.connectionStatus === 'ONLINE'
+    ).length ?? 0
 
   const batteryDevices =
     snapshot?.nodes.filter((node) => node.deviceType === 'BATTERY') ?? []
@@ -44,7 +47,7 @@ function Dashboard() {
           title="Solar Generation"
           value={String(solarGeneration)}
           unit="kW"
-          icon="☀️"
+          icon={'\u2600\uFE0F'}
           description="Total solar power generated"
         />
 
@@ -52,7 +55,7 @@ function Dashboard() {
           title="Energy Demand"
           value={String(energyDemand)}
           unit="kW"
-          icon="⚡"
+          icon={'\u26A1'}
           description="Current electricity demand"
         />
 
@@ -60,7 +63,7 @@ function Dashboard() {
           title="Connected Devices"
           value={String(connectedDevices)}
           unit="Devices"
-          icon="📡"
+          icon={'\u{1F4E1}'}
           description="Devices connected to the grid"
         />
 
@@ -76,7 +79,7 @@ function Dashboard() {
             title="Charging"
             value={batteryValue('CHARGING')}
             unit="Batteries"
-            icon="🔋"
+            icon={'\u{1F50B}'}
             description="Batteries currently charging"
           />
 
@@ -84,7 +87,7 @@ function Dashboard() {
             title="Discharging"
             value={batteryValue('DISCHARGING')}
             unit="Batteries"
-            icon="⚡"
+            icon={'\u26A1'}
             description="Batteries supplying power"
           />
 
@@ -92,7 +95,7 @@ function Dashboard() {
             title="Idle"
             value={batteryValue('IDLE')}
             unit="Batteries"
-            icon="⏸️"
+            icon={'\u23F8\uFE0F'}
             description="Batteries currently idle"
           />
 
@@ -100,7 +103,7 @@ function Dashboard() {
             title="Fault"
             value={batteryValue('FAULT')}
             unit="Batteries"
-            icon="⚠️"
+            icon={'\u26A0\uFE0F'}
             description="Batteries reporting a fault"
           />
         </div>

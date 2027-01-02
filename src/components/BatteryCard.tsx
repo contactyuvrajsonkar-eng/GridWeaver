@@ -23,7 +23,7 @@ function BatteryCard() {
   return (
     <div className="metric-card battery-card">
       <div className="metric-card-header">
-        <span className="metric-icon">🔋</span>
+        <span className="metric-icon">{'\u{1F50B}'}</span>
         <span className="metric-title">Battery Status</span>
       </div>
 
