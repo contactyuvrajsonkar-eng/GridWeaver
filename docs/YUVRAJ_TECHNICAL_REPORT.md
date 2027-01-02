@@ -235,6 +235,11 @@ alerts, analytics and Recent Logs.
 [Recent Transitions screenshot](../output/integration/usha-16e0b7a-harsh-3cefff8-transitions.png) ·
 [RESET and audit checks](RESET_TEST_CASES.md)
 
+**Usha's dashboard generation and demand — PASS (2/2) on backend `166383b`.**
+The Solar Generation card showed 13 kW and the Energy Demand card showed 3 kW.
+Both matched the `zone-a` entry in `GET /api/metrics` (`generationKw = 13.0`, `demandKw = 3.0`).
+[Dashboard screenshot](../output/integration/usha-dashboard-battery-charging-166383b.png) · [Saved metrics JSON](../output/integration/usha-dashboard-metrics-166383b-11224-8448.json)
+
 ## Remaining joint work
 
 Integrate Harsh's virtual-thread ingestion/state/Kafka/database/API path and the
