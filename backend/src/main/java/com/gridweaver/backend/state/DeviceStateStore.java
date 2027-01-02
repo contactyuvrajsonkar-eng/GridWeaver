@@ -82,7 +82,9 @@ public class DeviceStateStore {
 
 	}
 
-	public void applyBatteryTransition(String deviceId, BatteryState newState, String reason) {
+	public TransitionRecord applyBatteryTransition(String deviceId, BatteryState newState, String reason) {
+		java.util.concurrent.atomic.AtomicReference<TransitionRecord> transitionRef =
+		        new java.util.concurrent.atomic.AtomicReference<>();
 		devices.compute(deviceId, (id, existing) -> {
 
 			if (existing == null) {
@@ -97,11 +99,12 @@ public class DeviceStateStore {
 				TransitionRecord record = new TransitionRecord(0L, UUID.randomUUID(),
 						existing.getLatestEvent().eventId(), existing.getLatestEvent().deviceId(),
 						existing.getLatestEvent().regionId(), previousState, newState, reason, now);
-				transitionLog.add(record);
+				transitionRef.set(transitionLog.add(record));
 				return updated;
 			}
 			return existing;
 		});
+		 return transitionRef.get();
 	}
 
 	public void updateFaultCause(String deviceId, FaultCause faultCause) {

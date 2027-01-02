@@ -1,5 +1,10 @@
 package com.gridweaver.backend.ingestion;
-
+import com.gridweaver.backend.config.DeviceCoordinateProperties;
+import com.gridweaver.backend.snapshot.SnapshotService;
+import com.gridweaver.backend.battery.TransitionRecord;
+import com.gridweaver.backend.api.NodeView;
+import com.gridweaver.backend.websocket.GridWebSocketBroadcaster;
+import com.gridweaver.backend.websocket.GridWebSocketBroadcaster;
 import org.slf4j.Logger;
 import com.gridweaver.backend.region.RegionalMetricsService;
 import org.slf4j.LoggerFactory;
@@ -31,24 +36,29 @@ public class LineProcessor {
 	private final TelemetryValidator validator;
 	private final IngestionMetrics metrics;
 	private final DeviceStateStore store;
+	private final GridWebSocketBroadcaster broadcaster;
 	private final BatteryStateMachine machine;
 	private final long freshnessSeconds;
 	private final DuplicateEventIdCache duplicateCache;
 	private final RegionalMetricsService regionalMetricsService;
+	private final SnapshotService snapshotService;
+	private final DeviceCoordinateProperties coordinateProperties;
 
 	public LineProcessor(ObjectMapper mapper, TelemetryValidator validator, IngestionMetrics metrics,
-			DeviceStateStore store, BatteryStateMachine machine,RegionalMetricsService regionalMetricsService,
+			DeviceStateStore store, BatteryStateMachine machine,GridWebSocketBroadcaster broadcaster,RegionalMetricsService regionalMetricsService,
 			@Value("${gridweaver.battery.freshness-seconds}") long freshnessSeconds,
-			DuplicateEventIdCache duplicateCache) {
+			DuplicateEventIdCache duplicateCache,SnapshotService snapshotService,DeviceCoordinateProperties coordinateProperties) {
 		this.mapper = mapper;
 		this.validator = validator;
 		this.metrics = metrics;
 		this.store = store;
+		this.broadcaster = broadcaster;
 		this.machine = machine;
 		this.freshnessSeconds = freshnessSeconds;
 		this.duplicateCache = duplicateCache;
 		this.regionalMetricsService = regionalMetricsService;
-
+		this.snapshotService = snapshotService;
+		this.coordinateProperties = coordinateProperties;
 	}
 
 	public void process(String line) {
@@ -58,6 +68,7 @@ public class LineProcessor {
 		} catch (JacksonException e) {
 			metrics.incrementMalformedJson();
 			metrics.incrementRejected();
+			broadcaster.broadcast("METRICS", snapshotService.getMetrics());
 			return;
 		}
 
@@ -69,6 +80,7 @@ public class LineProcessor {
 			if (!duplicateCache.rememberIfNew(eventId)) {
 				metrics.incrementDuplicate();
 				metrics.incrementRejected();
+				broadcaster.broadcast("METRICS", snapshotService.getMetrics());
 				return;
 			}
 
@@ -107,17 +119,44 @@ public class LineProcessor {
 
 						store.updateFaultCause(event.deviceId(), null);
 					}
-					store.applyBatteryTransition(event.deviceId(), result.newState(), result.reason());
+					TransitionRecord transition =
+					        store.applyBatteryTransition(event.deviceId(), result.newState(), result.reason());
+
+					if (transition != null) {
+					    broadcaster.broadcast("STATE_TRANSITION", transition);
+					}
 				}
 				metrics.incrementParsed();
+				broadcaster.broadcast("METRICS", snapshotService.getMetrics());
+				var deviceState = store.getAll().get(event.deviceId());
+
+				var coordinates = coordinateProperties.getDevices().get(event.deviceId());
+
+				Double latitude = coordinates == null ? null : coordinates.getLatitude();
+				Double longitude = coordinates == null ? null : coordinates.getLongitude();
+
+				NodeView node = new NodeView(event.deviceId(), event.deviceType(), event.regionId(), latitude,
+						longitude, "ONLINE",
+						deviceState.getBatteryState() == null ? null : deviceState.getBatteryState().name(),
+						deviceState.getLastAcceptedSequence(), event.observedAt(), event.generationKw(),
+						event.demandKw(), event.batterySocPct(), event.batteryPowerKw(), event.fault());
+
+				broadcaster.broadcast("NODE_UPDATE", node);
+				var updatedRegion = regionalMetricsService.calculate().get(event.regionId());
+
+				if (updatedRegion != null) {
+				    broadcaster.broadcast("REGION_UPDATE", updatedRegion);
+				}
 			} else {
 				metrics.incrementStale();
 				metrics.incrementRejected();
+				broadcaster.broadcast("METRICS", snapshotService.getMetrics());
 			}
 
 		} else {
 			metrics.incrementValidationFailed();
 			metrics.incrementRejected();
+			broadcaster.broadcast("METRICS", snapshotService.getMetrics());
 			logger.warn("Rejected event for device {}: {}", event.deviceId(), problems.get(0));
 		}
 	}

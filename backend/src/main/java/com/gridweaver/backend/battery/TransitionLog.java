@@ -19,7 +19,7 @@ public class TransitionLog {
 		this.capacity = capacity;
 	}
 
-	public synchronized void add(TransitionRecord record) {
+	public synchronized TransitionRecord add(TransitionRecord record) {
 		if (record == null) {
 		    throw new NullPointerException("Transition record cannot be null");
 		}
@@ -30,6 +30,7 @@ public class TransitionLog {
 		if (records.size() > capacity) {
 		    records.removeFirst();
 		}
+		return sequenceRecord;
 		
 	}
 	public synchronized int size() {

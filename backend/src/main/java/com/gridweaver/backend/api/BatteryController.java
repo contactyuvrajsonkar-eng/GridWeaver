@@ -1,4 +1,5 @@
 package com.gridweaver.backend.api;
+
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +25,8 @@ public class BatteryController {
 	private final BatteryStateMachine machine;
 	private final long freshnessSeconds;
 
-	public BatteryController(DeviceStateStore store, BatteryStateMachine machine,@Value("${gridweaver.battery.freshness-seconds}") long freshnessSeconds) {
+	public BatteryController(DeviceStateStore store, BatteryStateMachine machine,
+			@Value("${gridweaver.battery.freshness-seconds}") long freshnessSeconds) {
 		this.store = store;
 		this.machine = machine;
 		this.freshnessSeconds = freshnessSeconds;
@@ -78,11 +80,7 @@ public class BatteryController {
 
 		TransitionResult result = resultRef.get();
 		if (result.newState() != BatteryState.FAULT) {
-		    store.applyBatteryTransition(
-		            deviceId,
-		            result.newState(),
-		            result.reason()
-		    );
+			store.applyBatteryTransition(deviceId, result.newState(), result.reason());
 		}
 
 		if (result.reason().startsWith("RESET rejected:")) {
