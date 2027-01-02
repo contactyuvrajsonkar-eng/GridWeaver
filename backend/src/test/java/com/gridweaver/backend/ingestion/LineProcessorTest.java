@@ -1,4 +1,7 @@
 package com.gridweaver.backend.ingestion;
+import com.gridweaver.backend.config.DeviceCoordinateProperties;
+import com.gridweaver.backend.snapshot.SnapshotService;
+import com.gridweaver.backend.websocket.GridWebSocketBroadcaster;
 import com.gridweaver.backend.region.RegionalMetricsService;
 import com.gridweaver.backend.battery.TransitionLog;
 import com.gridweaver.backend.battery.BatteryState;
@@ -23,7 +26,9 @@ class LineProcessorTest {
 
 	
 	LineProcessor processor = new LineProcessor(mapper, validator, metrics, store, new BatteryStateMachine(),
-			new RegionalMetricsService(store, 100.0, 100.0), 5, new DuplicateEventIdCache());
+			new GridWebSocketBroadcaster(), new RegionalMetricsService(store, 100.0, 100.0), 5,
+			new DuplicateEventIdCache(), new SnapshotService(store, metrics,
+					new RegionalMetricsService(store, 100.0, 100.0), new DeviceCoordinateProperties()),new DeviceCoordinateProperties());
 
 	@Test
 	void shouldCountRejectionsCorrectly() {
