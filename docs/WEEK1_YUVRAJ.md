@@ -33,7 +33,11 @@ reports, load-test tools and integration-test scripts have also been pushed.
   matched. The offline comparison could verify the latest readings for 0/3 devices
   against backend `3cefff8` because every node lacked `lastSequence` and `lastObservedAt`. The solar node
   also lacked `generationKw`, the battery node lacked `batterySocPct` and
-  `batteryPowerKw`, and the consumer node lacked `demandKw`. Repeat the replay
+  `batteryPowerKw`, and the consumer node lacked `demandKw`.
+  The `166383b` retest matched all 3 device IDs from the 20-event replay.
+  **Latest readings verified: 0/3.** The same sequence, timestamp and per-device
+  reading fields were missing. [Saved snapshot](../output/integration/zone-a-snapshot-166383b-9045-25044.json).
+  Repeat the replay
   and compare a fresh snapshot once the backend exposes these fields.
 - [x] Exact battery replay on backend `7214abf`: resending the same event ID and
   sequence `7` increased the `stale` counter by 1.
